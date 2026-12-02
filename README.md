@@ -50,7 +50,7 @@
     - [TCP 三次握手与四次挥手](tech/network/02-tcp-handshake.md) — 2026-08-14
     - [TCP 可靠传输：不丢、不乱、不堵](tech/network/03-tcp-reliability.md) — 2026-08-14
 - [编程语言](languages/index.md) — 语法、特性
-  - [C++](languages/cpp/index.md) — 20 篇
+  - [C++](languages/cpp/index.md) — 21 篇
     - [C++ 基础语法：变量、类型与初始化，先把数据放进正确的盒子](languages/cpp/basics-types.md) — 2026-10-27
     - [C++ 基础语法：条件、循环与函数，把执行路径写清楚](languages/cpp/basics-control-flow.md) — 2026-10-27
     - [C++ 基础语法：指针与引用，地址、别名和空指针](languages/cpp/basics-pointers-references.md) — 2026-10-27
@@ -67,6 +67,7 @@
     - [C++ 智能指针：unique_ptr、shared_ptr、weak_ptr 的所有权账本](languages/cpp/smart-pointers.md) — 2026-10-27
     - [C++ 异常安全：栈展开时谁来收拾残局](languages/cpp/exception-safety.md) — 2026-11-16
     - [C++ 编译与链接：菜单、厨房和分店](languages/cpp/compile-and-link.md) — 2026-10-27
+    - [C++ 的 .h 与 .cpp，以及 . 与 ->：四个符号，两套规则](languages/cpp/header-vs-cpp-and-dot-vs-arrow.md) — 2026-12-02
     - [C++ 模板与 Concepts：给模具贴上规格说明](languages/cpp/templates-concepts.md) — 2026-10-27
     - [C++ Lambda 表达式：闭包捕获的不只是变量](languages/cpp/lambda-expressions.md) — 2026-11-16
     - [C++ STL 迭代器失效：书架扩容时，书签为什么会作废](languages/cpp/stl-iterators.md) — 2026-10-27
