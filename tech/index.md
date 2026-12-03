@@ -18,6 +18,7 @@
 - [网络底层系列](network/index.md) — 7 篇，TCP/IP 传输层与网络层
 - [NewsNow](newsnow/index.md) — 1 篇，新闻聚合器架构分析
 - [向量数据库系列](vector-db/index.md) — 4 篇，ChromaDB / Milvus / pgvector
+- [Polars 基础使用系列](polars/index.md) — 7 篇，DataFrame、表达式、IO、聚合、Lazy 与 pandas 迁移
 - [Neo4j](neo4j/index.md) — 1 篇，图数据库实战
 - [QMT 量化终端](qmt/index.md) — 2 篇，大 QMT 的远程调用、xtquant 兼容桥与同花顺客户端自动化
 - [图形编程](graphics/index.md) — 3 篇，Cocoa/Metal、Win32/Direct3D 11、XCB/Vulkan 三套窗口与 GPU API

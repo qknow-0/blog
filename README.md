@@ -34,6 +34,14 @@
   - [AI Agent 系列](tech/ai-agent/index.md) — 13 篇
   - [NewsNow](tech/newsnow/index.md) — 1 篇
   - [向量数据库系列](tech/vector-db/index.md) — 4 篇
+  - [Polars 基础使用系列](tech/polars/index.md) — 7 篇，DataFrame、表达式、IO、聚合、Lazy 与 pandas 迁移
+    - [（一）为什么需要另一个 DataFrame](tech/polars/01-why-polars.md) — 2026-12-03
+    - [（二）DataFrame 与 Series，先把数据装进列里](tech/polars/02-dataframe-basics.md) — 2026-12-03
+    - [（三）表达式系统，写配方而不是写循环](tech/polars/03-expressions.md) — 2026-12-03
+    - [（四）数据读写与类型，CSV、Parquet、JSON 和空值](tech/polars/04-io-and-types.md) — 2026-12-03
+    - [（五）分组、连接与窗口，把多张表拼成答案](tech/polars/05-groupby-joins-windows.md) — 2026-12-03
+    - [（六）惰性查询与执行计划，让优化器先干活](tech/polars/06-lazy-and-query-plan.md) — 2026-12-03
+    - [（七）从 pandas 迁移，互操作、性能与七个坑](tech/polars/07-pandas-migration.md) — 2026-12-03
   - [Neo4j](tech/neo4j/index.md) — 1 篇
   - [QMT 量化终端](tech/qmt/index.md) — 2 篇
     - [xtquant_big_convert：把大 QMT 变成可远程调用的 RPC 服务](tech/qmt/xtquant-big-convert.md) — 2026-10-21
