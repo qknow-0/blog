@@ -1,7 +1,7 @@
-# C++ 的 .h 与 .cpp，以及 . 与 ->：四个符号，两套规则
+# C++ 的 .h 与 .cpp，以及 .、-> 与 ::：五个符号，三套规则
 
 > 本文基于 C++23，使用 Apple clang 21.0.0（`clang-2100.0.123.102`）在 macOS arm64 上实际编译运行。文中的命令和输出都来自真实终端。
-> 系列：C++ 常见辨析。目标不是背语法，而是搞清楚「名字」和「实体」、「地址」和「对象」分别在回答什么问题。
+> 系列：C++ 常见辨析。目标不是背语法，而是搞清楚「名字」和「实体」、「地址」和「对象」、「作用域」和「对象成员」分别在回答什么问题。
 
 ## 目录
 
@@ -9,18 +9,20 @@
 - [生活比喻 菜单与厨房 地址与门牌](#生活比喻-菜单与厨房-地址与门牌)
 - [第一部分 .h 与 .cpp](#第一部分-h-与-cpp)
 - [第二部分 . 与 ->](#第二部分--与--)
-- [两对规则的共同点](#两对规则的共同点)
+- [第三部分 :: 作用域解析](#第三部分--作用域解析)
+- [三套规则的共同点](#三套规则的共同点)
 - [检查清单](#检查清单)
 - [结语](#结语)
 - [参考资料](#参考资料)
 
 ## 先给结论
 
-三句话：
+四句话：
 
 1. **`.h` 和 `.cpp` 不是两种语言，是同一个翻译单元的两种角色。** `.h` 放声明/接口，`.cpp` 放定义/实现；`#include` 是文本复制，链接器才负责把定义接起来。
 2. **`.` 和 `->` 不是风格差异。** `.` 访问对象或引用；`->` 访问指针，或者调用重载的 `operator->`。对裸指针，`p->m` 等价于 `(*p).m`。
-3. **两对混淆的共同根，是把「名字」当成了「实体」，把「地址」当成了「对象」。**
+3. **`::` 不是成员访问，是作用域解析。** 它回答「这个名字属于哪个命名空间/类/枚举」，左边不是对象，编译期就解析完。
+4. **这些混淆的共同根，是把「名字」当成了「实体」，把「地址」当成了「对象」，把「作用域」当成了「对象成员」。**
 
 | 符号/后缀 | 回答的问题 | 对应的东西 |
 |-----------|------------|------------|
@@ -28,6 +30,7 @@
 | `.cpp` | 这里怎么做？ | 定义、实现、函数体 |
 | `.` | 对象本身在哪？ | 对象、引用 |
 | `->` | 对象地址在哪？ | 指针、代理对象 |
+| `::` | 这个名字属于哪个作用域？ | 命名空间、类、枚举、全局 |
 
 记住这张表，后面的细节都是它的展开。
 
@@ -64,6 +67,17 @@ std::unique_ptr<Widget> up; // 代理
 ```
 
 `w.id`、`r.id`、`p->id`、`up->id` 都是合法的；`p.id`、`r->id`、`up.id` 不是。后面会一个个拆开。
+
+### `::` 是姓 + 名
+
+`::` 不回答「哪个对象」，它回答「这个名字属于哪个作用域」：
+
+- `std::cout`：`std` 这个命名空间里的 `cout`；
+- `Point::count`：`Point` 这个类里的 `count`；
+- `Color::Red`：`Color` 这个枚举里的 `Red`；
+- `::value`：全局作用域里的 `value`。
+
+它像「姓 + 名」：先确定家族（作用域），再找名字。整个过程在编译期完成，不需要一个具体对象。
 
 ## 第一部分 `.h` 与 `.cpp`
 
@@ -725,7 +739,217 @@ flowchart TD
 - 迭代器通常重载了 `->`，所以 `it->m` 能访问容器元素；
 - 自定义 `operator->` 必须最终返回指针（或继续返回带 `operator->` 的对象），否则链走不下去。
 
-## 两对规则的共同点
+## 第三部分 `::` 作用域解析
+
+### `::` 不是成员访问
+
+`::` 是 scope resolution operator。它和 `.`/`->` 最根本的区别：
+
+| 符号 | 左边是什么 | 右边是什么 | 典型例子 | 需要对象吗 |
+|------|------------|------------|----------|------------|
+| `.` | 对象/引用 | 成员 | `p.x` | 是 |
+| `->` | 指针/代理 | 成员 | `p->x` | 是（通过指针） |
+| `::` | 命名空间/类/枚举/全局 | 名字 | `std::cout`、`Point::count` | 否 |
+
+`::` 在编译期完成名字查找；`.` 和 `->` 必须有一个对象/指针作为左边，在运行期访问。`std::cout`、`Point::count`、`Color::Red` 都不需要一个对象。
+
+### 一个能跑的 `::` 例子
+
+```cpp
+#include <iostream>
+
+namespace math {
+int value = 10;
+int add(int a, int b) { return a + b; }
+}  // namespace math
+
+struct Point {
+    int x;
+    static int count;
+
+    explicit Point(int x_) : x(x_) { ++count; }
+    static int next_id() { return count + 1; }
+};
+
+int Point::count = 0;
+
+struct Outer {
+    struct Inner {
+        int value;
+    };
+};
+
+enum class Color { Red, Green };
+
+int value = 7;
+
+int main() {
+    std::cout << math::add(1, 2) << '\n';   // 命名空间
+    std::cout << math::value << '\n';       // 命名空间
+
+    Point p{3};
+    std::cout << Point::count << '\n';      // 静态成员
+    std::cout << Point::next_id() << '\n';  // 静态成员函数
+    std::cout << p.x << '\n';               // 对象成员：.
+
+    Outer::Inner inner{5};                  // 嵌套类型
+    std::cout << inner.value << '\n';       // 对象成员：.
+
+    Color c = Color::Green;                 // enum class
+    std::cout << static_cast<int>(c) << '\n';
+
+    std::cout << ::value << '\n';           // 全局作用域
+}
+```
+
+运行：
+
+```bash
+$ clang++ -std=c++23 -Wall -Wextra -Wpedantic scope.cpp -o scope_demo
+$ ./scope_demo
+3
+10
+1
+2
+3
+5
+1
+7
+```
+
+逐行看：
+
+- `math::add`、`math::value`：名字属于 `math` 命名空间；
+- `Point::count`、`Point::next_id`：静态成员，不需要 `Point` 对象；
+- `p.x`、`inner.value`：真正通过对象访问成员，仍然用 `.`；
+- `Outer::Inner`：嵌套类型，`::` 限定的是类型名；
+- `Color::Green`：`enum class` 的枚举值必须限定；
+- `::value`：从全局作用域找 `value`，绕过同名的 `math::value`。
+
+### `::` 的几种用法
+
+| 用法 | 例子 | 说明 |
+|------|------|------|
+| 命名空间限定 | `std::cout`、`math::add` | 最常见的用法 |
+| 类静态成员 | `Point::count`、`Point::next_id()` | 不需要对象 |
+| 嵌套类型 | `Outer::Inner` | 类型名也可以被限定 |
+| 枚举值 | `Color::Red` | `enum class` 必须限定 |
+| 全局作用域 | `::value` | 绕过同名局部/命名空间名字 |
+| 基类成员 | `Base::f()`、`d.Base::f()` | 显式调用基类实现 |
+| 构造函数/析构函数定义 | `Point::Point`、`Point::~Point` | 类外定义成员函数 |
+| 别名 | `using Inner = Outer::Inner;` | 把长限定名变短 |
+
+### 基类限定
+
+`::` 也常用来指定「调用哪一个基类版本」：
+
+```cpp
+#include <iostream>
+
+struct Base {
+    void f() const { std::cout << "Base::f\n"; }
+};
+
+struct Derived : Base {
+    void f() const {
+        Base::f();
+        std::cout << "Derived::f\n";
+    }
+};
+
+int main() {
+    Derived d;
+    d.f();
+    d.Base::f();
+}
+```
+
+运行：
+
+```bash
+$ clang++ -std=c++23 -Wall -Wextra -Wpedantic base_scope.cpp -o base_scope_demo
+$ ./base_scope_demo
+Base::f
+Derived::f
+Base::f
+```
+
+- `d.f()` 调用 `Derived::f`，里面用 `Base::f()` 显式调用基类版本；
+- `d.Base::f()` 从对象出发，但用 `::` 指定「按 Base 这个作用域找 f」；
+- 如果 `f` 是虚函数，`d.f()` 会动态派发；`d.Base::f()` 会绕过虚函数表，直接调用 `Base::f`。这是少数需要「明确不要多态」的场景。
+
+### `::` 不能直接访问非静态成员
+
+`Point::x` 可以「命名」一个非静态成员，但不能把它当值用：
+
+```cpp
+struct Point {
+    int x;
+};
+
+int main() {
+    return Point::x; // 错误：非静态成员需要一个对象
+}
+```
+
+编译器会说：
+
+```text
+wrong_nonstatic_scope.cpp:6:19: error: invalid use of non-static data member 'x'
+    6 |     return Point::x;
+      |            ~~~~~~~^
+```
+
+正确访问非静态成员需要对象：
+
+```cpp
+Point p{3};
+p.x; // 3
+```
+
+如果你确实想「保存成员的位置」，可以用 pointer-to-member：
+
+```cpp
+#include <iostream>
+
+struct Point {
+    int x;
+};
+
+int main() {
+    int Point::*pm = &Point::x; // 指向成员的指针
+    Point p{3};
+    std::cout << p.*pm << '\n';
+}
+```
+
+运行：
+
+```bash
+$ clang++ -std=c++23 -Wall -Wextra -Wpedantic pointer_to_member.cpp -o pm_demo
+$ ./pm_demo
+3
+```
+
+`&Point::x` 得到的是 `int Point::*`，不是普通指针；访问时要配 `.*`（对象）或 `->*`（指针）。这是 `::` 和 `.*`/`->*` 的另一个坑，本文不展开。
+
+### `::` 的常见错误
+
+| 写法 | 编译器错误 | 正确写法 |
+|------|------------|----------|
+| `std.cout` | `unexpected namespace name 'std': expected expression` | `std::cout` |
+| `Point.count`（静态成员） | `'Point' does not refer to a value` | `Point::count` |
+| `p::x`（p 是对象） | `'p' is not a class, namespace, or enumeration` | `p.x` |
+| `Point::x`（非静态成员） | `invalid use of non-static data member 'x'` | `p.x` 或 `p.*pm` |
+
+几个补充：
+
+- 静态成员也可以写 `p.count`（通过对象访问），但 `Point::count` 更清楚地表达「这个成员属于类」，推荐 `::`；
+- `::std::cout` 也合法：开头的 `::` 表示从全局作用域开始找；通常没必要，但在名字被遮蔽时有用；
+- `operator::` 不能重载。`::` 不是运行期操作，没有「自定义作用域解析」这回事；
+- `using namespace std;` 是把名字拉进当前作用域，`std::cout` 是显式限定；后者更啰嗦，但不会污染和歧义。
+
+## 三套规则的共同点
 
 | 符号 | 你真正要问的问题 | 常见错误 |
 |------|------------------|----------|
@@ -733,8 +957,9 @@ flowchart TD
 | `.cpp` | 这个定义属于哪个翻译单元？ | 把模板定义藏进 `.cpp`，使用点看不到 |
 | `.` | 我手里是对象还是引用？ | 对指针用 `.`，对对象用 `->` |
 | `->` | 我手里是地址还是代理？ | 对引用用 `->`，对空指针解引用 |
+| `::` | 这个名字属于哪个作用域？ | 对对象用 `::`，对非静态成员直接 `Point::x` |
 
-C++ 的设计哲学是：**把接口和实现分开，把值和地址分开。** 这两组符号只是把这种区分暴露在语法里。你觉得它们「像」，是因为你只看了符号；你觉得它们「不一样」，是因为你开始看类型和实体。
+C++ 的设计哲学是：**把接口和实现分开，把值和地址分开，把名字和作用域分开。** 这三组符号只是把这种区分暴露在语法里。你觉得它们「像」，是因为你只看了符号；你觉得它们「不一样」，是因为你开始看类型、实体和作用域。
 
 ## 检查清单
 
@@ -759,12 +984,22 @@ C++ 的设计哲学是：**把接口和实现分开，把值和地址分开。**
 - [ ] 解引用前确认指针非空
 - [ ] 自定义 `operator->` 最终返回指针或可继续链式访问的对象
 
+### `::`
+
+- [ ] 命名空间、类、枚举用 `::`
+- [ ] 静态成员用 `Class::member`
+- [ ] 非静态成员通过对象 `.`/`->`，不要直接 `Class::member`
+- [ ] 基类实现用 `Base::f()`；需要多态时不要加限定
+- [ ] 全局名字用 `::name` 时，确认没有被更近的同名遮蔽
+- [ ] 不写 `std.cout`、`p::x`、`Point.count`
+
 ## 结语
 
-`.h`/`.cpp` 和 `.`/`->` 看起来是四个符号，背后其实是两套规则：
+`.h`/`.cpp`、`.`/`->`、`::` 看起来是五个符号，背后其实是三套规则：
 
 - **文件层面**：声明和定义分开，接口和实现分开；
-- **表达式层面**：对象和地址分开，值和引用分开。
+- **表达式层面**：对象和地址分开，值和引用分开；
+- **名字层面**：作用域和对象成员分开，编译期解析和运行期访问分开。
 
 C++ 把这些区分摆到台面上，所以你写错时编译器会直接问：「你是不是想用另一个符号？」这不是刁难，而是在提醒你：**先搞清楚你手里到底是什么，再决定怎么访问它。**
 
@@ -779,3 +1014,7 @@ C++ 把这些区分摆到台面上，所以你写错时编译器会直接问：�
 - [cppreference: Reference declaration](https://en.cppreference.com/w/cpp/language/reference)
 - [cppreference: Pimpl idiom](https://en.cppreference.com/w/cpp/language/pimpl)
 - [cppreference: Modules (C++20)](https://en.cppreference.com/w/cpp/language/modules)
+- [cppreference: Qualified lookup](https://en.cppreference.com/w/cpp/language/qualified_lookup)
+- [cppreference: static members](https://en.cppreference.com/w/cpp/language/static)
+- [cppreference: Enumerations](https://en.cppreference.com/w/cpp/language/enum)
+- [cppreference: Pointer declaration](https://en.cppreference.com/w/cpp/language/pointer)
