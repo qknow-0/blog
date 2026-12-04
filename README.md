@@ -31,6 +31,8 @@
   - [Code Review](tech/code-review/index.md) — 1 篇，AI 初筛、静态分析与人工终审
     - [Code Review 工具怎么选：AI 初筛、静态分析与人工终审](tech/code-review/code-review-tools.md) — 2026-11-20
   - [逆向工具链](tech/reversing/index.md) — 6 篇
+  - [安全自动化](tech/security/index.md) — 1 篇，自主渗透测试与攻防 Agent
+    - [ARTEX：给自主渗透测试装上证据链和刹车](tech/security/artex-guide.md) — 2026-12-04
   - [AI Agent 系列](tech/ai-agent/index.md) — 13 篇
   - [NewsNow](tech/newsnow/index.md) — 1 篇
   - [向量数据库系列](tech/vector-db/index.md) — 4 篇

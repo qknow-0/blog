@@ -12,6 +12,7 @@
 - [Web UI 测试](web-testing/index.md) — 1 篇，Playwright / Cypress / Selenium 等工具选型
 - [Code Review](code-review/index.md) — 1 篇，AI 初筛、静态分析与人工终审
 - [逆向工具链](reversing/index.md) — 6 篇，闭源应用行为分析工具
+- [安全自动化](security/index.md) — 1 篇，自主渗透测试与攻防 Agent
 - [AI Agent 系列](ai-agent/index.md) — 13 篇，从零构建 LLM Agent + LLM 训练原理
 - [HTTP 协议系列](http/index.md) — 9 篇，从请求响应到 HTTPS，再到 API 设计三选一
 - [Kafka 系列](kafka/index.md) — 10 篇，消息队列核心机制到生产实践
