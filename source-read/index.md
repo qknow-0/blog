@@ -6,6 +6,20 @@
 
 ## 文章列表
 
+### AKShare
+
+- [（一）架构全景：952 个数据接口，怎么组织成一个库](akshare_notes/01-architecture.md) — 2026-12-07
+- [（二）接口检索层：952 个接口的"搜索引擎"](akshare_notes/02-registry-search.md) — 2026-12-07
+- [（三）统一 HTTP 层：一次请求要过几道关](akshare_notes/03-http-layer.md) — 2026-12-07
+- [（四）同一件事三种写法：A 股日线的东方财富 / 新浪 / 腾讯](akshare_notes/04-three-implementations.md) — 2026-12-07
+- [（五）分页与批量抓取：翻页这件小事](akshare_notes/05-pagination.md) — 2026-12-07
+- [（六）JS 解密与宽松解析：上游不给你 JSON](akshare_notes/06-js-and-jsonish.md) — 2026-12-07
+- [（七）DataFrame 作为唯一出口](akshare_notes/07-dataframe-contract.md) — 2026-12-07
+- [（八）错误信息也是 API](akshare_notes/08-errors-and-validation.md) — 2026-12-07
+- [（九）用测试守住 952 个契约](akshare_notes/09-tests-and-quality-gates.md) — 2026-12-07
+- [（十）10 个可以直接带走的代码模式](akshare_notes/10-code-patterns.md) — 2026-12-07
+- [（十一）期货与期权的数据从哪里来，怎么用——以沪金 au 为例](akshare_notes/11-futures-options-au.md) — 2026-12-07
+
 ### Medusa
 
 - [（一）一个电商平台怎么拆成 34 个模块](medusa_notes/01-architecture.md) — 2026-11-20

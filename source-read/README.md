@@ -134,3 +134,4 @@ echo "source-read/MyProject" >> ../.gitignore
 | free-stockdb | free_stockdb_notes/ | ✅ | ✅ |
 | cindy | cindy_notes/ | ✅ | ✅ |
 | medusa | medusa_notes/ | ✅ | ✅ |
+| akshare | akshare_notes/ | ✅ | ✅ |
