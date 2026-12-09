@@ -12,3 +12,4 @@
 - [Node.js](nodejs/index.md)
 - [React](react/index.md)
 - [Solidity](solidity/index.md)
+- [SQL](sql/index.md)
