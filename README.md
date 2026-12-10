@@ -139,8 +139,8 @@
   - [Solidity](languages/solidity/index.md)
     - [Solidity 系列](languages/solidity/index.md) — 2026-06-15（7 篇）
   - [SQL](languages/sql/index.md)
-    - [SQL 系列：从一条查询到 InnoDB](languages/sql/index.md) — 2026-12-09（14 篇）
-      - [（一）SQL 与 MySQL：从一条 Docker 命令到第一张表](languages/sql/01-sql-and-mysql.md) — 2026-12-09
+    - [SQL 系列：从一条查询到 PostgreSQL](languages/sql/index.md) — 2026-12-09（14 篇）
+      - [（一）SQL 与 PostgreSQL：从一条 Docker 命令到第一张表](languages/sql/01-sql-and-postgresql.md) — 2026-12-09
       - [（二）数据类型与约束：字段选型是第一笔技术债](languages/sql/02-types-and-constraints.md) — 2026-12-09
       - [（三）SELECT 的逻辑执行顺序：你写的顺序，不是它执行的顺序](languages/sql/03-select-logical-order.md) — 2026-12-09
       - [（四）聚合与分组：GROUP BY 之后，世界变小了](languages/sql/04-aggregation.md) — 2026-12-09
@@ -148,12 +148,12 @@
       - [（六）子查询与 CTE：把复杂查询拆成可读的步骤](languages/sql/06-subqueries-cte.md) — 2026-12-09
       - [（七）窗口函数：聚合不折叠行](languages/sql/07-window-functions.md) — 2026-12-09
       - [（八）写入与事务边界：INSERT、UPDATE、DELETE 的安全姿势](languages/sql/08-writes-and-transactions.md) — 2026-12-09
-      - [（九）InnoDB 索引：B+Tree 不是玄学](languages/sql/09-indexes.md) — 2026-12-09
+      - [（九）PostgreSQL 索引：B-Tree 与堆表](languages/sql/09-indexes.md) — 2026-12-09
       - [（十）事务与 MVCC：为什么你读到的是「过去」](languages/sql/10-transactions-mvcc.md) — 2026-12-09
       - [（十一）锁：死锁不是数据库坏了](languages/sql/11-locks.md) — 2026-12-09
       - [（十二）查询优化实战：EXPLAIN 不说谎](languages/sql/12-query-optimization.md) — 2026-12-09
       - [（十三）Schema 设计与迁移：把改表当成一次发布](languages/sql/13-schema-and-migrations.md) — 2026-12-09
-      - [（十四）应用层使用 MySQL：连接池、事务边界与参数化](languages/sql/14-application-layer.md) — 2026-12-09
+      - [（十四）应用层使用 PostgreSQL：连接池、事务边界与参数化](languages/sql/14-application-layer.md) — 2026-12-09
 - [项目复盘](project-retro/index.md) — 项目回顾与总结
   - [当你的 event loop 死了，回调也就死了：ib_insync 持久后台线程调试记](project-retro/ibkr-event-loop-debug.md) — 2026-07-24
 - [架构设计](architecture/index.md) — 系统设计、技术方案

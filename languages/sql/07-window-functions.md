@@ -1,6 +1,6 @@
 # 窗口函数：聚合不折叠行
 
-> 本文基于 MySQL 9.7.0。窗口函数从 MySQL 8.0 起支持；`ROW_NUMBER`、`RANK`、`LAG/LEAD` 都是标准 SQL 特性。
+> 本文基于 PostgreSQL 18.4。窗口函数是标准 SQL；PostgreSQL 还支持 `GROUPS` 帧和 `FILTER` 子句。
 > 系列：SQL 系列（7/14）。配套数据见 [dataset.md](dataset.md)。
 
 ## 目录
@@ -13,11 +13,11 @@
 - [分组 Top-N](#分组-top-n)
 - [LAG 与 LEAD：前后行](#lag-与-lead前后行)
 - [累计与滑动窗口](#累计与滑动窗口)
-- [ROWS 与 RANGE](#rows-与-range)
+- [ROWS、RANGE 与 GROUPS](#rowsrange-与-groups)
 - [默认窗口帧](#默认窗口帧)
 - [窗口函数与 GROUP BY](#窗口函数与-group-by)
 - [最新一条：ROW_NUMBER 去重](#最新一条row_number-去重)
-- [MySQL 方言](#mysql-方言)
+- [PostgreSQL 方言](#postgresql-方言)
 - [本篇小结](#本篇小结)
 
 ## 窗口函数解决什么问题
@@ -42,7 +42,7 @@ LIMIT 5;
 
 ```text
 +----------+-----------+------------+
-| order_id | status    | status_cnt |
+| order_id |  status   | status_cnt |
 +----------+-----------+------------+
 |        1 | completed |     210154 |
 |        2 | completed |     210154 |
@@ -76,7 +76,7 @@ LIMIT 5;
 函数() OVER (
   [PARTITION BY 分区列]
   [ORDER BY 排序列]
-  [ROWS|RANGE BETWEEN 起点 AND 终点]
+  [ROWS|RANGE|GROUPS BETWEEN 起点 AND 终点]
 )
 ```
 
@@ -97,7 +97,7 @@ FROM → WHERE → GROUP BY → HAVING → 窗口函数 → SELECT → DISTINCT 
 三个函数都按 `ORDER BY` 排名，区别在并列：
 
 ```sql
-CREATE TEMPORARY TABLE scores (name VARCHAR(10), score INT);
+CREATE TEMP TABLE scores (name VARCHAR(10), score INT);
 INSERT INTO scores VALUES ('A', 10), ('B', 10), ('C', 9), ('D', 8);
 
 SELECT name, score,
@@ -144,16 +144,16 @@ LIMIT 6;
 ```
 
 ```text
-+----------+------------+--------+----+
-| category | name       | price  | rn |
-+----------+------------+--------+----+
-| 图书     | 商品-302   | 399.61 |  1 |
-| 图书     | 商品-321   | 398.62 |  2 |
-| 图书     | 商品-130   | 393.83 |  3 |
-| 图书     | 商品-252   | 389.56 |  4 |
-| 图书     | 商品-156   | 385.03 |  5 |
-| 图书     | 商品-050   | 364.00 |  6 |
-+----------+------------+--------+----+
++----------+----------+--------+----+
+| category |   name   | price  | rn |
++----------+----------+--------+----+
+| 图书     | 商品-302 | 399.61 |  1 |
+| 图书     | 商品-321 | 398.62 |  2 |
+| 图书     | 商品-130 | 393.83 |  3 |
+| 图书     | 商品-252 | 389.56 |  4 |
+| 图书     | 商品-156 | 385.03 |  5 |
+| 图书     | 商品-050 | 364.00 |  6 |
++----------+----------+--------+----+
 ```
 
 `PARTITION BY` 可以多列，比如 `PARTITION BY city, status`；不写就是全表一个窗口。
@@ -187,19 +187,19 @@ ORDER BY category, rn;
 ```
 
 ```text
-+----------+------------+-------------+----+
-| category | name       | revenue     | rn |
-+----------+------------+-------------+----+
-| 图书     | 商品-321   |  1357503.20 |  1 |
-| 图书     | 商品-302   |  1337435.98 |  2 |
-| 图书     | 商品-130   |  1265398.84 |  3 |
-| 手机     | 商品-003   | 26958884.89 |  1 |
-| 手机     | 商品-285   | 26928879.37 |  2 |
-| 手机     | 商品-366   | 26759191.66 |  3 |
-| 电脑     | 商品-281   | 28863670.82 |  1 |
-| 电脑     | 商品-305   | 28855708.75 |  2 |
-| 电脑     | 商品-392   | 28605323.66 |  3 |
-+----------+------------+-------------+----+
++----------+----------+-------------+----+
+| category |   name   |   revenue   | rn |
++----------+----------+-------------+----+
+| 图书     | 商品-321 |  1357503.20 |  1 |
+| 图书     | 商品-302 |  1337435.98 |  2 |
+| 图书     | 商品-130 |  1265398.84 |  3 |
+| 手机     | 商品-003 | 26958884.89 |  1 |
+| 手机     | 商品-285 | 26928879.37 |  2 |
+| 手机     | 商品-366 | 26759191.66 |  3 |
+| 电脑     | 商品-281 | 28863670.82 |  1 |
+| 电脑     | 商品-305 | 28855708.75 |  2 |
+| 电脑     | 商品-392 | 28605323.66 |  3 |
++----------+----------+-------------+----+
 ```
 
 为什么不能直接写：
@@ -219,13 +219,15 @@ WHERE ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC) <= 3;
 - `RANK() <= 3`：并列都保留，可能多于 3 行；
 - `DENSE_RANK() <= 3`：按名次取，不跳号。
 
+PostgreSQL 没有 `QUALIFY` 子句，所以必须用 CTE/子查询；BigQuery、Snowflake 支持 `QUALIFY`，写法更短。
+
 ## LAG 与 LEAD：前后行
 
 `LAG` 取当前行之前第 N 行，`LEAD` 取之后第 N 行：
 
 ```sql
 WITH monthly AS (
-  SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+  SELECT to_char(created_at, 'YYYY-MM') AS month,
          ROUND(SUM(total_amount), 2) AS gmv
   FROM orders
   WHERE status IN ('paid','shipped','completed')
@@ -242,7 +244,7 @@ LIMIT 8;
 
 ```text
 +---------+--------------+--------------+---------+
-| month   | gmv          | prev_gmv     | mom_pct |
+|  month  |     gmv      |   prev_gmv   | mom_pct |
 +---------+--------------+--------------+---------+
 | 2024-01 | 141319199.95 |         NULL |    NULL |
 | 2024-02 | 129914444.22 | 141319199.95 |    -8.1 |
@@ -270,7 +272,7 @@ LIMIT 5;
 
 ```text
 +---------+----------+---------------------+---------------------+
-| user_id | order_id | created_at          | next_order_at       |
+| user_id | order_id |     created_at      |    next_order_at    |
 +---------+----------+---------------------+---------------------+
 |       1 |    64409 | 2024-01-09 05:46:28 | 2024-01-14 20:12:20 |
 |       1 |   153790 | 2024-01-14 20:12:20 | 2024-01-22 09:07:48 |
@@ -288,7 +290,7 @@ LIMIT 5;
 
 ```sql
 WITH monthly AS (
-  SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+  SELECT to_char(created_at, 'YYYY-MM') AS month,
          ROUND(SUM(total_amount), 2) AS gmv
   FROM orders
   WHERE status IN ('paid','shipped','completed')
@@ -304,7 +306,7 @@ LIMIT 8;
 
 ```text
 +---------+--------------+---------------+--------------+
-| month   | gmv          | running_gmv   | ma3          |
+|  month  |     gmv      |  running_gmv  |     ma3      |
 +---------+--------------+---------------+--------------+
 | 2024-01 | 141319199.95 |  141319199.95 | 141319199.95 |
 | 2024-02 | 129914444.22 |  271233644.17 | 135616822.09 |
@@ -330,12 +332,12 @@ LIMIT 8;
 | `ROWS BETWEEN 1 FOLLOWING AND 3 FOLLOWING` | 后 1 到后 3 行 |
 | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` | 整个分区 |
 
-## ROWS 与 RANGE
+## ROWS、RANGE 与 GROUPS
 
-`ROWS` 按**物理行数**取窗口，`RANGE` 按**排序值范围**取窗口。有重复值时差别很大：
+`ROWS` 按**物理行数**取窗口，`RANGE` 按**排序值范围**取窗口，`GROUPS` 按**并列组**取窗口。有重复值时差别很大：
 
 ```sql
-CREATE TEMPORARY TABLE frame_demo (id INT, v INT);
+CREATE TEMP TABLE frame_demo (id INT, v INT);
 INSERT INTO frame_demo VALUES (1, 10), (2, 20), (3, 20), (4, 30);
 
 SELECT id, v,
@@ -346,14 +348,14 @@ ORDER BY v, id;
 ```
 
 ```text
-+------+------+----------+-----------+
-| id   | v    | rows_sum | range_sum |
-+------+------+----------+-----------+
-|    1 |   10 |       10 |        10 |
-|    2 |   20 |       30 |        40 |
-|    3 |   20 |       40 |        40 |
-|    4 |   30 |       50 |        30 |
-+------+------+----------+-----------+
++----+----+----------+-----------+
+| id | v  | rows_sum | range_sum |
++----+----+----------+-----------+
+|  1 | 10 |       10 |        10 |
+|  2 | 20 |       30 |        40 |
+|  3 | 20 |       40 |        40 |
+|  4 | 30 |       50 |        30 |
++----+----+----------+-----------+
 ```
 
 逐行看：
@@ -366,8 +368,8 @@ ORDER BY v, id;
 结论：
 
 - **移动平均、累计和通常用 `ROWS`**，因为你要的是“前 N 行”，不是“值在某个区间内的所有行”；
-- **按时间范围聚合用 `RANGE`**，比如 `RANGE BETWEEN INTERVAL 7 DAY PRECEDING AND CURRENT ROW`，它会把同一时间点/同一日期的所有行都算进来；
-- `RANGE` 只能有一个 `ORDER BY` 键（数值或日期），`ROWS` 没有这个限制。
+- **按时间范围聚合用 `RANGE`**，比如 `RANGE BETWEEN INTERVAL '7 days' PRECEDING AND CURRENT ROW`，它会把同一时间点/同一日期的所有行都算进来；
+- `GROUPS` 按并列组计数，PostgreSQL 支持；MySQL 不支持 `GROUPS` 帧。
 
 ## 默认窗口帧
 
@@ -381,18 +383,19 @@ ORDER BY v, id;
 ```sql
 SELECT id, v,
        SUM(v) OVER (ORDER BY v) AS running
-FROM frame_demo;
+FROM frame_demo
+ORDER BY v, id;
 ```
 
 ```text
-+------+------+---------+
-| id   | v    | running |
-+------+------+---------+
-|    1 |   10 |      10 |
-|    2 |   20 |      50 |
-|    3 |   20 |      50 |
-|    4 |   30 |      80 |
-+------+------+---------+
++----+----+---------+
+| id | v  | running |
++----+----+---------+
+|  1 | 10 |      10 |
+|  2 | 20 |      50 |
+|  3 | 20 |      50 |
+|  4 | 30 |      80 |
++----+----+---------+
 ```
 
 `SUM(v) OVER (ORDER BY v)` 在 `v=20` 的两行上都会把两个 20 都算进去，因为默认帧是 `RANGE`，不是 `ROWS`。如果你想要“逐行累加”，显式写 `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`。
@@ -411,7 +414,7 @@ ORDER BY cnt DESC;
 
 ```text
 +-----------+--------+------+
-| status    | cnt    | pct  |
+|  status   |  cnt   | pct  |
 +-----------+--------+------+
 | completed | 210154 | 70.1 |
 | shipped   |  30061 | 10.0 |
@@ -422,7 +425,7 @@ ORDER BY cnt DESC;
 +-----------+--------+------+
 ```
 
-`GROUP BY` 先把 30 万行压成 6 行，窗口函数再在这 6 行上算占比。`SUM(COUNT(*)) OVER ()` 里嵌套了聚合和窗口，MySQL 允许；如果把窗口函数放在 `WHERE` 或 `HAVING` 里，就会报错。
+`GROUP BY` 先把 30 万行压成 6 行，窗口函数再在这 6 行上算占比。`SUM(COUNT(*)) OVER ()` 里嵌套了聚合和窗口，PostgreSQL 允许；如果把窗口函数放在 `WHERE` 或 `HAVING` 里，就会报错。
 
 ## 最新一条：ROW_NUMBER 去重
 
@@ -443,7 +446,7 @@ LIMIT 5;
 
 ```text
 +----------+---------+---------------------+--------------+
-| order_id | user_id | created_at          | total_amount |
+| order_id | user_id |     created_at      | total_amount |
 +----------+---------+---------------------+--------------+
 |   113882 |       1 | 2025-12-28 09:49:40 |      3923.12 |
 |   129258 |       2 | 2025-12-23 20:09:41 |      2544.35 |
@@ -466,22 +469,32 @@ LIMIT 5;
 
 相关子查询每行执行一次；窗口函数通常一次扫描 + 排序就能算完。数据量大时，窗口函数更稳。注意：如果有同一用户同一时间的两单，`ROW_NUMBER` 只会留一条，需要加第二排序键决定留哪条。
 
-## MySQL 方言
+PostgreSQL 还有 `DISTINCT ON`，也能做“每个用户最新一单”，但需要 `ORDER BY` 配合：
 
-- **窗口函数从 MySQL 8.0 起支持**；5.7 只能用变量或自连接模拟。
-- **没有 `QUALIFY` 子句**：不能直接 `WHERE rn <= 3` 过滤窗口结果，必须套 CTE/子查询。BigQuery、Snowflake 支持 `QUALIFY`，MySQL 不支持。
-- **`ROWS` / `RANGE` 帧**：MySQL 支持；`GROUPS` 帧不支持（PostgreSQL 支持）。
-- **`RANGE` 的时间偏移**：支持 `RANGE BETWEEN INTERVAL 7 DAY PRECEDING AND CURRENT ROW`，但 `ORDER BY` 必须是单个日期/数值列。
+```sql
+SELECT DISTINCT ON (user_id) user_id, order_id, created_at
+FROM orders
+ORDER BY user_id, created_at DESC;
+```
+
+## PostgreSQL 方言
+
+- **窗口函数是标准 SQL**：PostgreSQL 8.4+ 支持；没有 MySQL 的版本门槛。
+- **没有 `QUALIFY` 子句**：不能直接 `WHERE rn <= 3` 过滤窗口结果，必须套 CTE/子查询。
+- **`ROWS` / `RANGE` / `GROUPS` 帧**：PostgreSQL 都支持；MySQL 不支持 `GROUPS`。
+- **`RANGE` 的时间偏移**：支持 `RANGE BETWEEN INTERVAL '7 days' PRECEDING AND CURRENT ROW`，但 `ORDER BY` 必须是单个日期/数值列。
 - **`LAG/LEAD` 的默认值**：`LAG(expr, offset, default)`，不写默认值时越界返回 NULL。
 - **`LAST_VALUE` 的默认帧**：默认帧到当前行，`LAST_VALUE` 常拿到当前行而不是分区最后一行；要取最后一行，显式写 `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`。
+- **`DISTINCT ON`**：PostgreSQL 特有，可以替代部分 `ROW_NUMBER` 场景。
 
 ## 本篇小结
 
 - 窗口函数保留每一行，同时计算分区内的聚合/排名/前后值；`GROUP BY` 会折叠行。
 - `ROW_NUMBER` 并列不重号，`RANK` 并列跳号，`DENSE_RANK` 并列不跳号；去重和取最新用 `ROW_NUMBER`。
-- `PARTITION BY` 决定窗口怎么切，`ORDER BY` 决定窗口内顺序，`ROWS/RANGE` 决定窗口取多大。
+- `PARTITION BY` 决定窗口怎么切，`ORDER BY` 决定窗口内顺序，`ROWS/RANGE/GROUPS` 决定窗口取多大。
 - 分组 Top-N 要先用 CTE 算 `ROW_NUMBER`，再在外层过滤，不能直接写在 `WHERE` 里。
 - `LAG/LEAD` 做环比、同比、前后事件；累计和移动平均用 `ROWS`，时间范围聚合用 `RANGE`。
 - 默认帧有 `ORDER BY` 时是 `RANGE ... CURRENT ROW`，包含并列行；要逐行累加就显式写 `ROWS`。
+- PostgreSQL 不支持 `QUALIFY`，但支持 `DISTINCT ON`、`GROUPS` 帧和 `FILTER`。
 
 下一篇开始写数据：[（八）写入与事务边界：INSERT、UPDATE、DELETE 的安全姿势](08-writes-and-transactions.md)。

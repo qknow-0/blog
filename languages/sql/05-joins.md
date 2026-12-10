@@ -1,6 +1,6 @@
 # JOIN：关系数据库的「关系」到底指什么
 
-> 本文基于 MySQL 9.7.0。Hash join 从 MySQL 8.0.18 起支持；`FULL OUTER JOIN` 在 MySQL 中仍不支持。
+> 本文基于 PostgreSQL 18.4。PostgreSQL 支持 `FULL OUTER JOIN`、`LATERAL`、hash join / merge join，并可能并行执行连接。
 > 系列：SQL 系列（5/14）。配套数据见 [dataset.md](dataset.md)。
 
 ## 目录
@@ -14,9 +14,9 @@
 - [多表 JOIN：三张表怎么拼](#多表-join三张表怎么拼)
 - [自连接：一张表当两张用](#自连接一张表当两张用)
 - [CROSS JOIN：笛卡尔积的危险](#cross-join笛卡尔积的危险)
-- [FULL OUTER JOIN：MySQL 没有](#full-outer-joinmysql-没有)
+- [FULL OUTER JOIN：两边都要](#full-outer-join两边都要)
 - [JOIN 算法与 EXPLAIN](#join-算法与-explain)
-- [MySQL 方言](#mysql-方言)
+- [PostgreSQL 方言](#postgresql-方言)
 - [本篇小结](#本篇小结)
 
 ## 关系不是外键，是集合
@@ -49,6 +49,7 @@ A JOIN B ON 条件 = { 把 A 的每一行和 B 的每一行拼起来 | 条件为
 - `INNER JOIN`：只保留两边都有的学号；
 - `LEFT JOIN`：左边所有学生都保留，右边没成绩的科目填 NULL；
 - `RIGHT JOIN`：右边所有成绩都保留，左边没学生信息的填 NULL；
+- `FULL OUTER JOIN`：两边都保留，没匹配的填 NULL；
 - `CROSS JOIN`：每个学生和每条成绩都拼一次，不管学号；
 - 自连接：同一张名单，左边当学生、右边当班长，按“班长学号”连线。
 
@@ -68,10 +69,11 @@ flowchart LR
 | `INNER JOIN` | 只保留两边都匹配的行 | 订单 + 用户，只算有用户的订单 |
 | `LEFT JOIN` | 左表全部保留，右表没匹配填 NULL | 所有用户 + 他们的订单数（包括 0） |
 | `RIGHT JOIN` | 右表全部保留，左表没匹配填 NULL | 很少用，通常换成调换顺序的 LEFT JOIN |
+| `FULL OUTER JOIN` | 两边都保留，未匹配填 NULL | 对账、找两边差异 |
 | `CROSS JOIN` | 笛卡尔积 | 生成组合、日期 × 门店，慎用 |
 | 自连接 | 同一张表用两个别名连接 | 员工-经理、分类-父分类 |
 
-`FULL OUTER JOIN` 不在表里，因为 MySQL 不支持，后面单独说。
+PostgreSQL 支持全部五种（包括 `FULL OUTER JOIN`）；MySQL 不支持 `FULL OUTER JOIN`，这是常见差异。
 
 ## INNER JOIN：只要匹配上的
 
@@ -93,8 +95,8 @@ LIMIT 5;
 |    1639 | user_1639 |    198 |
 |     275 | user_0275 |    196 |
 |    1249 | user_1249 |    190 |
-|    1623 | user_1623 |    187 |
 |    1301 | user_1301 |    187 |
+|    1623 | user_1623 |    187 |
 +---------+-----------+--------+
 ```
 
@@ -172,7 +174,7 @@ LIMIT 5;
 +---------+-----------+
 ```
 
-两种写法结果一样。`NOT EXISTS` 通常更直观，也更容易被优化器改写成反连接；`LEFT JOIN ... IS NULL` 是更“手写”的版本。**不要用 `NOT IN` 做反连接**，右表有 NULL 时会整段失效（第二篇的 `NOT IN (10, NULL)` 就是这个坑）。
+两种写法结果一样。PostgreSQL 优化器通常会把 `NOT EXISTS` 改写成反连接（Anti Join），也可能把 `LEFT JOIN ... IS NULL` 改写；看 `EXPLAIN` 确认。**不要用 `NOT IN` 做反连接**，右表有 NULL 时会整段失效（第二篇的 `NOT IN (10, NULL)` 就是这个坑）。
 
 ## ON 与 WHERE：为什么不等价
 
@@ -195,11 +197,11 @@ LIMIT 5;
 +---------+---------------+
 | user_id | refunded_high |
 +---------+---------------+
-|       1 |             0 |
-|    2000 |             0 |
-|      12 |             0 |
-|       4 |             0 |
-|       5 |             0 |
+|    1560 |             0 |
+|    1269 |             0 |
+|     652 |             0 |
+|      51 |             0 |
+|    1136 |             0 |
 +---------+---------------+
 ```
 
@@ -219,18 +221,18 @@ LIMIT 5;
 +---------+---------------+
 | user_id | refunded_high |
 +---------+---------------+
-|     879 |             1 |
-|    1326 |             1 |
-|    1890 |             1 |
-|      46 |             1 |
-|    1714 |             1 |
+|    1798 |             1 |
+|     758 |             1 |
+|     951 |             1 |
+|      70 |             1 |
+|    1750 |             1 |
 +---------+---------------+
 ```
 
 差别在于执行阶段：
 
-- 写法 A 的 `ON` 条件属于**连接阶段**。用户 1 没有符合条件的订单，`LEFT JOIN` 仍然保留他，右表列填 NULL，`COUNT(o.order_id)` 得到 0；
-- 写法 B 的 `WHERE` 条件属于**连接后的过滤阶段**。用户 1 的右表列是 NULL，`o.status = 'refunded'` 对 NULL 不成立，整行被过滤掉。LEFT JOIN 实际上退化成了 INNER JOIN。
+- 写法 A 的 `ON` 条件属于**连接阶段**。用户 1560 没有符合条件的订单，`LEFT JOIN` 仍然保留他，右表列填 NULL，`COUNT(o.order_id)` 得到 0；
+- 写法 B 的 `WHERE` 条件属于**连接后的过滤阶段**。用户 1560 的右表列是 NULL，`o.status = 'refunded'` 对 NULL 不成立，整行被过滤掉。LEFT JOIN 实际上退化成了 INNER JOIN。
 
 规则：
 
@@ -254,7 +256,7 @@ ORDER BY revenue DESC;
 
 ```text
 +----------+--------+--------------+
-| category | items  | revenue      |
+| category | items  |   revenue    |
 +----------+--------+--------------+
 | 手机     | 107872 | 943581545.98 |
 | 电脑     |  96617 | 886736194.22 |
@@ -280,7 +282,7 @@ ORDER BY revenue DESC;
 - 如果同时 JOIN 两个 1 : N 的表（比如订单 + 明细 + 支付流水），行数会相乘；
 - 先聚合再 JOIN，或者用 `EXISTS` 半连接，往往比直接多表 JOIN 更稳。
 
-JOIN 的字段类型要一致。`users.user_id` 和 `orders.user_id` 都是 `BIGINT UNSIGNED`；如果一个改成 `VARCHAR`，MySQL 会做隐式类型转换，索引可能失效，查询会慢一个数量级。
+JOIN 的字段类型要一致。`users.user_id` 和 `orders.user_id` 都是 `BIGINT`；如果一个改成 `TEXT`，PostgreSQL 会做隐式/显式转换，可能导致索引失效或额外的 cast 开销。
 
 ## 自连接：一张表当两张用
 
@@ -295,18 +297,18 @@ LIMIT 8;
 ```
 
 ```text
-+-------------+----------+----------+
-| employee_id | employee | manager  |
-+-------------+----------+----------+
-|           1 | 员工01   | NULL     |
-|           2 | 员工02   | 员工01   |
-|           3 | 员工03   | 员工01   |
-|           4 | 员工04   | 员工01   |
-|           5 | 员工05   | 员工02   |
-|           6 | 员工06   | 员工03   |
-|           7 | 员工07   | 员工04   |
-|           8 | 员工08   | 员工02   |
-+-------------+----------+----------+
++-------------+----------+---------+
+| employee_id | employee | manager |
++-------------+----------+---------+
+|           1 | 员工01   | NULL    |
+|           2 | 员工02   | 员工01  |
+|           3 | 员工03   | 员工01  |
+|           4 | 员工04   | 员工01  |
+|           5 | 员工05   | 员工02  |
+|           6 | 员工06   | 员工03  |
+|           7 | 员工07   | 员工04  |
+|           8 | 员工08   | 员工02  |
++-------------+----------+---------+
 ```
 
 自连接必须用别名区分两次出现的同一张表，否则 `e.name` 和 `m.name` 无法指向不同的行。
@@ -329,57 +331,70 @@ SELECT COUNT(*) AS combinations FROM users CROSS JOIN products;
 +--------------+
 ```
 
-2000 个用户 × 500 个商品 = 100 万行。CROSS JOIN 本身有用（生成日期 × 门店的完整组合），但**忘记写 ON 条件**时，`JOIN` 会退化成笛卡尔积：
+2000 个用户 × 500 个商品 = 100 万行。CROSS JOIN 本身有用（生成日期 × 门店的完整组合），但**忘记写 ON 条件**时，结果会爆炸。
+
+PostgreSQL 的 `JOIN` 语法要求 `ON`/`USING`（或用 `CROSS JOIN`）：
 
 ```sql
--- 危险：没有 ON 条件，结果 100 万行
 SELECT u.user_id, o.order_id
 FROM users u JOIN orders o;
 ```
 
-MySQL 允许 `JOIN` 不带 `ON`，等价于 `CROSS JOIN`。写 JOIN 时先检查 `ON` 是否存在，再看 `EXPLAIN` 的 `rows` 是否异常放大。
+```text
+ERROR:  syntax error at or near ";"
+LINE 1: SELECT u.user_id, o.order_id FROM users u JOIN orders o;
+                                                               ^
+```
 
-## FULL OUTER JOIN：MySQL 没有
+MySQL 允许 `JOIN` 不带 `ON`（等价于 CROSS JOIN），PostgreSQL 不允许。这是好事：少了一个误写笛卡尔积的机会。真需要笛卡尔积时，显式写 `CROSS JOIN`。
 
-标准 SQL 的 `FULL OUTER JOIN` 保留两边所有行。MySQL 不支持：
+## FULL OUTER JOIN：两边都要
+
+PostgreSQL 支持 `FULL OUTER JOIN`：
 
 ```sql
-SELECT u.user_id, o.order_id
-FROM users u
-FULL OUTER JOIN orders o ON o.user_id = u.user_id
-LIMIT 5;
+CREATE TEMP TABLE a (id INT PRIMARY KEY);
+CREATE TEMP TABLE b (id INT PRIMARY KEY);
+INSERT INTO a VALUES (1), (2), (3);
+INSERT INTO b VALUES (2), (3), (4);
+
+SELECT a.id AS a_id, b.id AS b_id
+FROM a FULL JOIN b USING (id)
+ORDER BY id;
 ```
 
 ```text
-ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to
-your MySQL server version for the right syntax to use near 'FULL OUTER JOIN orders o ON ...'
++------+------+
+| a_id | b_id |
++------+------+
+|    1 | NULL |
+|    2 |    2 |
+|    3 |    3 |
+| NULL |    4 |
++------+------+
 ```
 
-可以用 `LEFT JOIN` + `UNION` 模拟：
+`FULL JOIN` = `LEFT JOIN` + `RIGHT JOIN` 的并集：
 
-```sql
-SELECT u.user_id, o.order_id
-FROM users u LEFT JOIN orders o ON o.user_id = u.user_id
-WHERE o.order_id IS NULL
-UNION ALL
-SELECT u.user_id, o.order_id
-FROM users u RIGHT JOIN orders o ON o.user_id = u.user_id;
-```
+- 只在 `a` 出现的 1：`b_id = NULL`；
+- 两边都出现的 2、3：正常连接；
+- 只在 `b` 出现的 4：`a_id = NULL`。
 
-第一部分是“只在左表”的行，第二部分是“右表全部 + 匹配的左表”，合起来就是全外连接。用 `UNION ALL` 而不是 `UNION`，避免额外去重。
+对账、找两边差异时很有用。MySQL 不支持 `FULL OUTER JOIN`，需要用 `LEFT JOIN ... UNION ... RIGHT JOIN` 模拟。
 
 ## JOIN 算法与 EXPLAIN
 
 逻辑上的 JOIN 是集合运算，物理上有几种算法：
 
 - **Nested Loop Join**：外层表每一行，去内层表找匹配。内层有索引时是索引查找，没索引时是全表扫描；小表驱动大表、内层有索引时效率最高。
-- **Hash Join**：用较小的表建哈希表，再扫另一张表探测。适合等值连接、没有合适索引的场景；MySQL 8.0.18 起支持。
-- **Block Nested Loop**：把外层行放进 join buffer，减少内层扫描次数；没有索引的非等值连接会用到。
+- **Hash Join**：用较小的表建哈希表，再扫另一张表探测。适合等值连接、没有合适索引或大表连接；PostgreSQL 很常用。
+- **Merge Join**：两边按连接键排序，再归并；适合已有排序或大表排序后连接。
+- **Parallel Join**：PostgreSQL 可以把扫描/连接拆给多个 worker 并行执行。
 
 看一个真实执行计划：
 
 ```sql
-EXPLAIN FORMAT=TRADITIONAL
+EXPLAIN
 SELECT u.city, COUNT(*) AS orders
 FROM users u
 JOIN orders o ON o.user_id = u.user_id
@@ -387,52 +402,54 @@ GROUP BY u.city;
 ```
 
 ```text
-+----+-------------+-------+------------+-------+-------------------------------+-------------------------+---------+----------------+------+----------+-------------+
-| id | select_type | table | partitions | type  | possible_keys                 | key                     | key_len | ref            | rows | filtered | Extra       |
-+----+-------------+-------+------------+-------+-------------------------------+-------------------------+---------+----------------+------+----------+-------------+
-|  1 | SIMPLE      | u     | NULL       | index | PRIMARY,idx_users_city_status | idx_users_city_status   | 163     | NULL           | 2000 |   100.00 | Using index |
-|  1 | SIMPLE      | o     | NULL       | ref   | idx_orders_user_created       | idx_orders_user_created | 8       | shop.u.user_id |  155 |   100.00 | Using index |
-+----+-------------+-------+------------+-------+-------------------------------+-------------------------+---------+----------------+------+----------+-------------+
-```
-
-- `u` 是驱动表（外层），`type = index`，扫 2000 行，且只读索引（`Using index`）；
-- `o` 是被驱动表（内层），`type = ref`，用 `idx_orders_user_created` 按 `user_id` 查找，估计每个用户 155 行；
-- 整个查询没有临时表、没有 filesort，因为 `GROUP BY city` 也能利用 `u` 的索引顺序。
-
-`EXPLAIN ANALYZE` 看实际耗时（客户端输出里的 `\n` 展开成换行）：
-
-```sql
-EXPLAIN ANALYZE
-SELECT u.city, COUNT(*) AS orders
-FROM users u
-JOIN orders o ON o.user_id = u.user_id
-GROUP BY u.city;
-```
-
-```text
--> Group aggregate: count(0)  (cost=103540 rows=10) (actual time=8.18..44.8 rows=10 loops=1)
-    -> Nested loop inner join  (cost=31964 rows=310640) (actual time=0.0831..31.4 rows=300000 loops=1)
-        -> Covering index scan on u using idx_users_city_status  (cost=203 rows=2000) (actual time=0.0389..0.22 rows=2000 loops=1)
-        -> Covering index lookup on o using idx_orders_user_created (user_id = u.user_id)  (cost=0.356 rows=155) (actual time=0.00726..0.0114 rows=150 loops=2000)
+                                              QUERY PLAN
+-------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=7011.55..7013.67 rows=10 width=15)
+   Group Key: u.city
+   ->  Gather Merge  (cost=7011.55..7013.49 rows=17 width=15)
+         Workers Planned: 1
+         ->  Sort  (cost=6011.54..6011.57 rows=10 width=15)
+               Sort Key: u.city
+               ->  Partial HashAggregate  (cost=6011.28..6011.38 rows=10 width=15)
+                     Group Key: u.city
+                     ->  Hash Join  (cost=68.00..5128.92 rows=176471 width=7)
+                           Hash Cond: (o.user_id = u.user_id)
+                           ->  Parallel Seq Scan on orders o  (cost=0.00..4596.71 rows=176471 width=8)
+                           ->  Hash  (cost=43.00..43.00 rows=2000 width=15)
+                                 ->  Seq Scan on users u  (cost=0.00..43.00 rows=2000 width=15)
 ```
 
 读法：
 
-- 最外层是分组聚合，实际耗时 44.8ms；
-- 内层是嵌套循环连接，实际产生 30 万行；
-- 外层扫 `users` 2000 行（0.22ms）；
-- 内层按 `user_id` 查 `orders`，执行了 2000 次，每次约 150 行（0.0114ms/次）。
+- 计划从下往上读：先扫 `orders`（并行顺序扫描），再扫 `users` 建哈希表；
+- `Hash Join` 用 `o.user_id = u.user_id` 做哈希连接；
+- 然后 `Partial HashAggregate` 分组，`Gather Merge` 汇总 worker 结果，最后 `Finalize GroupAggregate`；
+- PostgreSQL 选择了 Hash Join + 并行，而不是嵌套循环，因为 30 万订单全表扫描 + 哈希比 2000 次索引查找更划算。
 
-如果 `orders.user_id` 没有索引，内层就会变成全表扫描，2000 × 300000 次比较，查询可能从几十毫秒变成几十秒。**JOIN 的性能，八成取决于连接字段上的索引。**
+`EXPLAIN (ANALYZE, BUFFERS)` 看实际耗时：
 
-## MySQL 方言
+```text
+ Finalize GroupAggregate  (cost=7011.55..7013.67 rows=10 width=15) (actual time=34.524..36.095 rows=10.00 loops=1)
+   ...
+   ->  Hash Join  (cost=68.00..5128.92 rows=176471 width=7) (actual time=0.426..21.664 rows=150000.00 loops=2)
+         Hash Cond: (o.user_id = u.user_id)
+         ->  Parallel Seq Scan on orders o  (actual time=0.025..7.799 rows=150000.00 loops=2)
+         ->  Hash  (actual time=0.393..0.393 rows=2000.00 loops=2)
+   ...
+ Execution Time: 36.137 ms
+```
 
-- **不支持 `FULL OUTER JOIN`**：用 `LEFT JOIN ... UNION ALL ... RIGHT JOIN` 模拟。
-- **`STRAIGHT_JOIN`**：强制按书写顺序连接，优化器不调整顺序；只在优化器选错驱动表时用，先看 `EXPLAIN`。
-- **`USING(col)`**：连接列同名时的简写，`JOIN b USING (id)` 等价于 `ON a.id = b.id`；结果列只保留一份。
-- **`NATURAL JOIN`**：自动按所有同名列连接，可读性差、容易误连，不建议。
-- **Hash join**：MySQL 8.0.18+ 支持，`EXPLAIN` 可能显示 `Using join buffer (hash join)` 或树形计划里的 `hash join`。
-- **逗号连接**：`FROM a, b WHERE a.id = b.id` 是旧写法，等价于 `CROSS JOIN` + `WHERE`；新代码用显式 `JOIN`。
+查询实际耗时约 36ms，两个 worker 各扫一半订单。如果 `orders` 很大、过滤条件很强，优化器可能改回嵌套循环 + 索引；**算法由代价模型决定，不是写死的**。
+
+## PostgreSQL 方言
+
+- **支持 `FULL OUTER JOIN`**：MySQL 不支持。
+- **`JOIN` 必须带 `ON`/`USING`**：否则语法错误；MySQL 允许省略（等价 CROSS JOIN）。
+- **`LATERAL`**：派生表可以引用前面的表，适合“每组取前 N 条”等场景。
+- **`USING(col)`**：连接列同名时的简写，结果列只保留一份。
+- **Hash Join / Merge Join / Nested Loop**：优化器根据代价选择，可能并行执行。
+- **`EXPLAIN (ANALYZE, BUFFERS)`**：看实际耗时、行数、循环次数和缓冲区访问。
+- **`enable_hashjoin` / `enable_nestloop`**：可以临时关闭某类算法做实验，不建议生产硬编码。
 
 ## 本篇小结
 
@@ -440,7 +457,7 @@ GROUP BY u.city;
 - `INNER JOIN` 只留匹配；`LEFT JOIN` 保留左表全部，未匹配填 NULL；反连接用 `LEFT JOIN ... IS NULL` 或 `NOT EXISTS`。
 - `ON` 属于连接阶段，`WHERE` 属于连接后过滤；LEFT JOIN 里右表条件放错位置，会把外连接退化成内连接。
 - 多表 JOIN 注意行数膨胀；连接字段类型一致、有索引，性能才有保障。
-- MySQL 没有 `FULL OUTER JOIN`；`CROSS JOIN` 要小心，忘记 `ON` 会得到笛卡尔积。
-- JOIN 算法由优化器选：嵌套循环、哈希连接、块嵌套循环；`EXPLAIN` 看驱动表、连接类型和实际行数。
+- PostgreSQL 支持 `FULL OUTER JOIN`；`JOIN` 不带 `ON` 会语法错误；`CROSS JOIN` 要显式写。
+- JOIN 算法由优化器选：嵌套循环、哈希连接、归并连接，甚至并行；`EXPLAIN` 看真实计划。
 
 下一篇把复杂查询拆开：[（六）子查询与 CTE：把复杂查询拆成可读的步骤](06-subqueries-cte.md)。

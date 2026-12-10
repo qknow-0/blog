@@ -1,6 +1,6 @@
 # SELECT 的逻辑执行顺序：你写的顺序，不是它执行的顺序
 
-> 本文基于 MySQL 9.7.0。逻辑执行顺序是 SQL 标准的语义顺序，物理执行计划可能完全不同。
+> 本文基于 PostgreSQL 18.4。逻辑执行顺序是 SQL 标准的语义顺序，物理执行计划可能完全不同。
 > 系列：SQL 系列（3/14）。配套数据见 [dataset.md](dataset.md)。
 
 ## 目录
@@ -14,9 +14,9 @@
 - [SELECT：投影与别名](#select投影与别名)
 - [DISTINCT：对结果去重](#distinct对结果去重)
 - [ORDER BY：排序与 NULL](#order-by排序与-null)
-- [LIMIT：截断与深分页](#limit截断与深分页)
+- [LIMIT 与 OFFSET：截断与深分页](#limit-与-offset截断与深分页)
 - [三值逻辑在 WHERE 里的表现](#三值逻辑在-where-里的表现)
-- [MySQL 方言](#mysql-方言)
+- [PostgreSQL 方言](#postgresql-方言)
 - [本篇小结](#本篇小结)
 
 ## 一条 SQL 的书写顺序不等于执行顺序
@@ -71,7 +71,7 @@ flowchart TD
     HAVING --> SELECT["SELECT<br/>计算表达式与别名"]
     SELECT --> DISTINCT["DISTINCT<br/>对投影结果去重"]
     DISTINCT --> ORDER["ORDER BY<br/>排序"]
-    ORDER --> LIMIT["LIMIT<br/>截断结果"]
+    ORDER --> LIMIT["LIMIT / OFFSET<br/>截断结果"]
 ```
 
 逐个阶段看。
@@ -111,10 +111,13 @@ GROUP BY city;
 ```
 
 ```text
-ERROR 1054 (42S22): Unknown column 'users' in 'where clause'
+ERROR:  operator does not exist: users > integer
+LINE 1: ...CT city, COUNT(*) AS users FROM users WHERE users > 100 GROU...
+                                                             ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
 ```
 
-原因就是逻辑顺序：`WHERE` 执行时，`SELECT` 还没发生，别名还不存在。
+原因就是逻辑顺序：`WHERE` 执行时，`SELECT` 还没发生，别名还不存在。PostgreSQL 这里把 `users` 当成了表名/记录类型，所以报的是“operator does not exist”，而不是“column not found”。
 
 `WHERE` 只做行级过滤，不要在这里写聚合函数：
 
@@ -124,7 +127,9 @@ SELECT city FROM users WHERE COUNT(*) > 100 GROUP BY city;
 ```
 
 ```text
-ERROR 1111 (HY000): Invalid use of group function
+ERROR:  aggregate functions are not allowed in WHERE
+LINE 1: SELECT city FROM users WHERE COUNT(*) > 100 GROUP BY city;
+                                       ^
 ```
 
 聚合条件是 `HAVING` 的职责。
@@ -144,15 +149,15 @@ LIMIT 5;
 ```
 
 ```text
-+--------+-------+
-| city   | users |
-+--------+-------+
-| 北京   |   397 |
-| 上海   |   267 |
-| 广州   |   216 |
-| 杭州   |   165 |
-| 深圳   |   165 |
-+--------+-------+
++------+-------+
+| city | users |
++------+-------+
+| 北京 |   397 |
+| 上海 |   267 |
+| 广州 |   216 |
+| 深圳 |   165 |
+| 杭州 |   165 |
++------+-------+
 ```
 
 执行过程：
@@ -165,25 +170,40 @@ LIMIT 5;
 6. `ORDER BY users DESC`：按计数倒序；
 7. `LIMIT 5`：取前 5 个城市。
 
-`HAVING` 在 `GROUP BY` 之后，所以它能用聚合函数，也能用 `SELECT` 里的别名（MySQL 扩展）：
+`HAVING` 在 `GROUP BY` 之后，所以它能用聚合函数。但 PostgreSQL **不允许** `HAVING` 引用 `SELECT` 别名：
 
 ```sql
 SELECT city, COUNT(*) AS users
 FROM users
 GROUP BY city
-HAVING users > 300
+HAVING users > 300;
+```
+
+```text
+ERROR:  operator does not exist: users > integer
+LINE 1: ...UNT(*) AS users FROM users GROUP BY city HAVING users > 300;
+                                                                 ^
+```
+
+必须重复聚合表达式，或者套一层子查询/CTE：
+
+```sql
+SELECT city, COUNT(*) AS users
+FROM users
+GROUP BY city
+HAVING COUNT(*) > 300
 ORDER BY users DESC;
 ```
 
 ```text
-+--------+-------+
-| city   | users |
-+--------+-------+
-| 北京   |   438 |
-+--------+-------+
++------+-------+
+| city | users |
++------+-------+
+| 北京 |   438 |
++------+-------+
 ```
 
-注意：标准 SQL 不保证 `HAVING` 能引用 `SELECT` 别名，MySQL 允许；跨数据库时建议在 `HAVING` 里重复聚合表达式，或者用子查询/CTE。
+`ORDER BY` 是例外，它可以引用输出别名（因为逻辑上 `ORDER BY` 在 `SELECT` 之后）。
 
 `WHERE` 和 `HAVING` 的分工：
 
@@ -201,7 +221,7 @@ ORDER BY users DESC;
 - 可以用聚合函数；
 - 可以用 `CASE`、`COALESCE`、算术表达式；
 - 可以起别名；
-- 别名可以被 `ORDER BY` 引用，但不能被 `WHERE` 引用。
+- 别名可以被 `ORDER BY` 引用，但不能被 `WHERE` / `HAVING` 引用。
 
 ```sql
 SELECT order_id, total_amount,
@@ -214,15 +234,15 @@ LIMIT 5;
 ```
 
 ```text
-+----------+--------------+-----------+
-| order_id | total_amount | bucket    |
-+----------+--------------+-----------+
-|   300000 |      8939.96 | 低客单    |
-|   299999 |      9238.28 | 低客单    |
-|   299998 |      9115.51 | 低客单    |
-|   299997 |     30193.02 | 高客单    |
-|   299996 |     15306.34 | 中客单    |
-+----------+--------------+-----------+
++----------+--------------+--------+
+| order_id | total_amount | bucket |
++----------+--------------+--------+
+|   300000 |      8939.96 | 低客单 |
+|   299999 |      9238.28 | 低客单 |
+|   299998 |      9115.51 | 低客单 |
+|   299997 |     30193.02 | 高客单 |
+|   299996 |     15306.34 | 中客单 |
++----------+--------------+--------+
 ```
 
 `CASE` 是表达式，不是语句；它可以在 `SELECT`、`WHERE`、`ORDER BY` 里使用。`bucket` 只是输出别名，不能在同级 `WHERE` 里用。
@@ -231,7 +251,7 @@ LIMIT 5;
 
 - 返回不需要的列，增加网络传输和内存；
 - 表结构变化时，应用可能拿到意料之外的列；
-- 覆盖索引可能失效，因为 `*` 通常需要回表。
+- 覆盖索引/Index Only Scan 可能失效，因为 `*` 通常需要回表。
 
 日常查询尽量写明确列名；调试时再用 `SELECT *`。
 
@@ -243,7 +263,7 @@ LIMIT 5;
 SELECT COUNT(*) AS total,
        COUNT(DISTINCT city) AS cities,
        COUNT(DISTINCT status) AS statuses,
-       COUNT(DISTINCT city, status) AS city_status_pairs
+       COUNT(DISTINCT (city, status)) AS city_status_pairs
 FROM users;
 ```
 
@@ -255,9 +275,16 @@ FROM users;
 +-------+--------+----------+-------------------+
 ```
 
-`COUNT(DISTINCT city, status)` 统计的是“城市 + 状态”组合的数量，10 个城市 × 3 种状态 = 30 种组合。如果是 `SELECT DISTINCT city, status`，去重的是整行组合，不是单独的 `city` 或 `status`。
+`COUNT(DISTINCT (city, status))` 统计的是“城市 + 状态”组合的数量，10 个城市 × 3 种状态 = 30 种组合。PostgreSQL 支持行构造器做多列去重；MySQL 里常写 `COUNT(DISTINCT city, status)`，两边语法不同。
 
-`DISTINCT` 通常意味着排序或哈希去重，数据量大时成本不低。能用 `GROUP BY` 或 `EXISTS` 替代时，先看执行计划。
+`DISTINCT` 通常意味着排序或哈希去重，数据量大时成本不低。PostgreSQL 还提供 `DISTINCT ON (col)`，按某列取第一行（通常配合 `ORDER BY`），做“每组最新一条”很方便：
+
+```sql
+SELECT DISTINCT ON (user_id) user_id, order_id, created_at
+FROM orders
+ORDER BY user_id, created_at DESC
+LIMIT 5;
+```
 
 ## ORDER BY：排序与 NULL
 
@@ -266,15 +293,17 @@ FROM users;
 - 列名；
 - `SELECT` 别名；
 - 表达式；
-- 列的位置（`ORDER BY 2`，MySQL 支持，但不建议）。
+- 列的位置（`ORDER BY 2`，支持，但不建议）。
 
-NULL 在 MySQL 的排序里：
+NULL 在 PostgreSQL 的排序里：
 
-- `ASC`：NULL 在最前；
-- `DESC`：NULL 在最后。
+- `ASC`：NULL 在最后（`NULLS LAST` 是默认）；
+- `DESC`：NULL 在最前（`NULLS FIRST` 是默认）。
+
+这和 MySQL 正好相反（MySQL `ASC` 时 NULL 在最前）。
 
 ```sql
-CREATE TEMPORARY TABLE null_sort (id INT PRIMARY KEY, v INT NULL);
+CREATE TEMP TABLE null_sort (id INT PRIMARY KEY, v INT NULL);
 INSERT INTO null_sort VALUES (1, 20), (2, NULL), (3, 10);
 
 SELECT id, v FROM null_sort ORDER BY v ASC;
@@ -283,35 +312,36 @@ SELECT id, v FROM null_sort ORDER BY v DESC;
 
 ```text
 +----+------+
-| id | v    |
+| id |  v   |
 +----+------+
-|  2 | NULL |
 |  3 |   10 |
 |  1 |   20 |
+|  2 | NULL |
 +----+------+
 
 +----+------+
-| id | v    |
+| id |  v   |
 +----+------+
+|  2 | NULL |
 |  1 |   20 |
 |  3 |   10 |
-|  2 | NULL |
 +----+------+
 ```
 
-如果想让 NULL 固定排在最后（升序），可以加一个排序键：
+要显式控制：
 
 ```sql
-SELECT id, v FROM null_sort ORDER BY v IS NULL, v;
+SELECT id, v FROM null_sort ORDER BY v ASC NULLS FIRST;
+SELECT id, v FROM null_sort ORDER BY v DESC NULLS LAST;
 ```
 
-`v IS NULL` 返回 0/1，先按“是否为空”排序，再按值排序。
+`NULLS FIRST/LAST` 是标准 SQL 语法，PostgreSQL 支持；MySQL 没有这个语法，只能用 `ORDER BY v IS NULL, v` 模拟。
 
 **没有 `ORDER BY` 的查询，结果顺序不保证。** 今天按主键顺序返回，明天加了索引、改了执行计划，顺序可能就变了。分页、导出、对账这类场景必须显式排序。
 
-## LIMIT：截断与深分页
+## LIMIT 与 OFFSET：截断与深分页
 
-`LIMIT` 在 `ORDER BY` 之后执行，取排序结果的前 N 行。
+`LIMIT` 在 `ORDER BY` 之后执行，取排序结果的前 N 行；`OFFSET` 跳过前 N 行。
 
 ```sql
 SELECT order_id, user_id, total_amount
@@ -367,7 +397,7 @@ SELECT 1 = 1 AS t, 1 = NULL AS unknown, NULL = NULL AS null_eq, NULL IS NULL AS 
 +---+---------+---------+---------+
 | t | unknown | null_eq | is_null |
 +---+---------+---------+---------+
-| 1 |    NULL |    NULL |       1 |
+| t | NULL    | NULL    | t       |
 +---+---------+---------+---------+
 ```
 
@@ -376,12 +406,12 @@ SELECT 1 = 1 AS t, 1 = NULL AS unknown, NULL = NULL AS null_eq, NULL IS NULL AS 
 - 连 `NULL = NULL` 也是 `UNKNOWN`；
 - 只有 `IS NULL` 返回 `TRUE`。
 
-所以在 `WHERE` 里判断空值，必须写 `IS NULL` / `IS NOT NULL`；`= NULL` 和 `!= NULL` 都不会命中任何行。第二篇已经用 `NOT IN (10, NULL)` 演示过这个坑，这里不再重复。
+所以在 `WHERE` 里判断空值，必须写 `IS NULL` / `IS NOT NULL`；`= NULL` 和 `!= NULL` 都不会命中任何行。
 
-`COALESCE` / `IFNULL` 可以在表达式层把 NULL 换掉：
+`COALESCE` 可以在表达式层把 NULL 换掉，但 PostgreSQL 要求参数类型兼容：
 
 ```sql
-SELECT order_id, paid_at, COALESCE(paid_at, '未支付') AS paid_label
+SELECT order_id, paid_at, COALESCE(paid_at::text, '未支付') AS paid_label
 FROM orders
 WHERE paid_at IS NULL
 ORDER BY order_id
@@ -398,22 +428,24 @@ LIMIT 3;
 +----------+---------+------------+
 ```
 
-注意：`COALESCE` 只改变输出，不改变过滤条件；`WHERE paid_at IS NULL` 仍然要单独写。
+这里 `paid_at` 是 timestamp，`'未支付'` 是 text，必须先 `paid_at::text`；MySQL 会做隐式转换，PostgreSQL 更严格。
 
-## MySQL 方言
+## PostgreSQL 方言
 
-- **别名可见性**：MySQL 允许 `HAVING` 和 `ORDER BY` 引用 `SELECT` 别名；`WHERE` 不行。标准 SQL 对 `HAVING` 别名的支持因数据库而异。
-- **`LIMIT offset, count`**：MySQL 写法；标准 SQL 用 `OFFSET ... FETCH`，PostgreSQL 两种都支持。
-- **`ORDER BY` 列位置**：`ORDER BY 2` 表示按第 2 列排序，MySQL 支持，但列顺序变化时容易出错，不建议。
-- **NULL 排序**：MySQL 没有 `NULLS FIRST/LAST` 语法；用 `ORDER BY col IS NULL, col` 控制。
-- **`LIMIT` 必须配合 `ORDER BY`**：没有排序的 `LIMIT` 结果是“随机的”，不是“前 N 个”。
+- **别名可见性**：PostgreSQL 允许 `ORDER BY` 引用 `SELECT` 别名；`WHERE`、`HAVING` 不允许。MySQL 允许 `HAVING` 用别名，这是常见迁移差异。
+- **NULL 排序**：PostgreSQL 默认 `ASC NULLS LAST`、`DESC NULLS FIRST`，和 MySQL 相反；用 `NULLS FIRST/LAST` 显式控制。
+- **分页**：`LIMIT n OFFSET m`；没有 MySQL 的 `LIMIT m, n` 写法。
+- **多列 DISTINCT**：`COUNT(DISTINCT (a, b))` 用行构造器；MySQL 写 `COUNT(DISTINCT a, b)`。
+- **`DISTINCT ON`**：PostgreSQL 特有，按某列取第一行。
+- **类型严格**：`COALESCE(timestamp, text)` 需要显式转换，PostgreSQL 不会像 MySQL 那样宽松。
 
 ## 本篇小结
 
-- 逻辑执行顺序：`FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT`。
-- `WHERE` 在 `SELECT` 之前，所以不能用别名；`HAVING`、`ORDER BY` 在 `SELECT` 之后，可以用别名。
+- 逻辑执行顺序：`FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT/OFFSET`。
+- `WHERE`、`HAVING` 在 `SELECT` 之前，不能用输出别名；`ORDER BY` 在 `SELECT` 之后，可以用别名。
 - 能放 `WHERE` 的过滤条件不要放 `HAVING`，先过滤再分组更省。
-- `DISTINCT` 作用于整行投影；`ORDER BY` 不保证没有排序时的结果顺序；`LIMIT` 深分页会扫描偏移量之前的行。
+- `DISTINCT` 作用于整行投影；PostgreSQL 的 NULL 排序默认和 MySQL 相反；`NULLS FIRST/LAST` 显式控制。
+- `LIMIT` 深分页会扫描偏移量之前的行；keyset 分页在第十二篇展开。
 - SQL 的三值逻辑让 `NULL` 成为“不确定”，判断空值只能用 `IS NULL`。
 
 下一篇把行折叠成答案：[（四）聚合与分组：GROUP BY 之后，世界变小了](04-aggregation.md)。
