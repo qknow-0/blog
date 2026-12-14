@@ -154,6 +154,20 @@
       - [（十二）查询优化实战：EXPLAIN 不说谎](languages/sql/12-query-optimization.md) — 2026-12-09
       - [（十三）Schema 设计与迁移：把改表当成一次发布](languages/sql/13-schema-and-migrations.md) — 2026-12-09
       - [（十四）应用层使用 PostgreSQL：连接池、事务边界与参数化](languages/sql/14-application-layer.md) — 2026-12-09
+  - [GraphQL](languages/graphql/index.md)
+    - [GraphQL 系列：从一个端点到一张数据图](languages/graphql/index.md) — 2026-12-14（12 篇）
+      - [（一）GraphQL 与「一个端点」：把套餐换成单点](languages/graphql/01-graphql-and-one-endpoint.md) — 2026-12-14
+      - [（二）Schema 与类型系统：先签菜单，再开厨房](languages/graphql/02-schema-and-type-system.md) — 2026-12-14
+      - [（三）查询语言：一张点菜单的写法](languages/graphql/03-query-language.md) — 2026-12-14
+      - [（四）Mutation 与错误：失败也是返回的一部分](languages/graphql/04-mutations-and-errors.md) — 2026-12-14
+      - [（五）分页、过滤与排序：Cursor 是书签，不是页码](languages/graphql/05-pagination-filtering-sorting.md) — 2026-12-14
+      - [（六）执行引擎：resolver 怎样把一张图端上桌](languages/graphql/06-execution-engine.md) — 2026-12-14
+      - [（七）N+1 与 DataLoader：别让服务员跑二十趟](languages/graphql/07-n-plus-one-and-dataloader.md) — 2026-12-14
+      - [（八）订阅与实时：从请求-响应到事件流](languages/graphql/08-subscriptions-and-realtime.md) — 2026-12-14
+      - [（九）安全与成本：开放式菜单也要有护栏](languages/graphql/09-security-and-cost-control.md) — 2026-12-14
+      - [（十）缓存与性能：一个 POST 端点的缓存难题](languages/graphql/10-caching-and-performance.md) — 2026-12-14
+      - [（十一）客户端与代码生成：把菜单打印成类型](languages/graphql/11-client-and-codegen.md) — 2026-12-14
+      - [（十二）Schema 演进与测试：餐厅不能停业装修](languages/graphql/12-schema-evolution-and-testing.md) — 2026-12-14
 - [项目复盘](project-retro/index.md) — 项目回顾与总结
   - [当你的 event loop 死了，回调也就死了：ib_insync 持久后台线程调试记](project-retro/ibkr-event-loop-debug.md) — 2026-07-24
 - [架构设计](architecture/index.md) — 系统设计、技术方案

@@ -13,3 +13,4 @@
 - [React](react/index.md)
 - [Solidity](solidity/index.md)
 - [SQL](sql/index.md)
+- [GraphQL](graphql/index.md)
