@@ -14,3 +14,4 @@
 - [Solidity](solidity/index.md)
 - [SQL](sql/index.md)
 - [GraphQL](graphql/index.md)
+- [Rattle](rattle/index.md)

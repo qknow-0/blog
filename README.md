@@ -168,6 +168,20 @@
       - [（十）缓存与性能：一个 POST 端点的缓存难题](languages/graphql/10-caching-and-performance.md) — 2026-12-14
       - [（十一）客户端与代码生成：把菜单打印成类型](languages/graphql/11-client-and-codegen.md) — 2026-12-14
       - [（十二）Schema 演进与测试：餐厅不能停业装修](languages/graphql/12-schema-evolution-and-testing.md) — 2026-12-14
+  - [Rattle](languages/rattle/index.md)
+    - [Rattle 系列：Rust 的形状，证明的里子](languages/rattle/index.md) — 2026-12-21（12 篇）
+      - [（一）Rattle 是什么：Rust 的形状，证明的里子](languages/rattle/01-what-is-rattle.md) — 2026-12-21
+      - [（二）契约与 Rust 方言：先签合同，再写代码](languages/rattle/02-contracts-and-rust-dialect.md) — 2026-12-21
+      - [（三）证明怎么写：目标、已知事实与循环不变量](languages/rattle/03-proofs-goals-and-invariants.md) — 2026-12-21
+      - [（四）类型系统：Rattle 和 Rust 的七处不同](languages/rattle/04-types-and-rust-habits.md) — 2026-12-21
+      - [（五）unsafe 与汇编：逃生门也上锁](languages/rattle/05-unsafe-asm-and-handwritten-proofs.md) — 2026-12-21
+      - [（六）AnTT：给程序写合同的证明助手](languages/rattle/06-antt-proof-assistant.md) — 2026-12-21
+      - [（七）MIR 与验证后端：合同怎样跟到可执行文件](languages/rattle/07-mir-and-verified-backend.md) — 2026-12-21
+      - [（八）自举：编译器怎样从 AnTT 里长出来](languages/rattle/08-bootstrapping.md) — 2026-12-21
+      - [（九）x86 模型：在模型里跑 Linux、Doom 和 Lean](languages/rattle/09-x86-model.md) — 2026-12-21
+      - [（十）威胁模型：「已验证」到底保证了什么](languages/rattle/10-threat-model.md) — 2026-12-21
+      - [（十一）三个大示例：zlib、光线追踪与表达式编译器](languages/rattle/11-examples-zlib-raytracer-compiler.md) — 2026-12-21
+      - [（十二）上手与边界：什么时候别用 Rattle](languages/rattle/12-getting-started-and-limits.md) — 2026-12-21
 - [项目复盘](project-retro/index.md) — 项目回顾与总结
   - [当你的 event loop 死了，回调也就死了：ib_insync 持久后台线程调试记](project-retro/ibkr-event-loop-debug.md) — 2026-07-24
 - [架构设计](architecture/index.md) — 系统设计、技术方案
