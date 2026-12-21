@@ -169,6 +169,10 @@
       - [（十一）客户端与代码生成：把菜单打印成类型](languages/graphql/11-client-and-codegen.md) — 2026-12-14
       - [（十二）Schema 演进与测试：餐厅不能停业装修](languages/graphql/12-schema-evolution-and-testing.md) — 2026-12-14
   - [Rattle](languages/rattle/index.md)
+    - [Rattle 基础语法：变量、类型与初始化，先把数据放进正确的盒子](languages/rattle/basics-types.md) — 2026-12-21
+    - [Rattle 基础语法：条件、循环与函数，把执行路径写清楚](languages/rattle/basics-control-flow.md) — 2026-12-21
+    - [Rattle 基础语法：结构体、枚举与模式匹配，把数据装进类型](languages/rattle/basics-structs-enums.md) — 2026-12-21
+    - [Rattle 基础语法：Vec、String、Option 与标准库入门](languages/rattle/basics-std.md) — 2026-12-21
     - [Rattle 系列：Rust 的形状，证明的里子](languages/rattle/index.md) — 2026-12-21（12 篇）
       - [（一）Rattle 是什么：Rust 的形状，证明的里子](languages/rattle/01-what-is-rattle.md) — 2026-12-21
       - [（二）契约与 Rust 方言：先签合同，再写代码](languages/rattle/02-contracts-and-rust-dialect.md) — 2026-12-21

@@ -2,6 +2,7 @@
 
 > 基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
 > 12 篇：从契约、证明、类型系统，讲到 AnTT、MIR 与验证后端、自举、x86 模型、威胁模型和三个大示例。
+> 另有 4 篇基础语法：变量与类型、控制流与函数、结构体与枚举、标准库入门。
 
 - 适用版本：anthropics/rattle 初始发布（2026-12-17，commit 3237c14，main 分支），Research preview
 - 语言形态：Rust 风格的系统语言 + AnTT 写的合同和证明
@@ -9,6 +10,7 @@
 
 ## 目录
 
+- [基础语法](#基础语法)
 - [系列说明](#系列说明)
 - [系列文章](#系列文章)
 - [适合谁](#适合谁)
@@ -29,6 +31,17 @@ Rattle 是 Anthropic 在 2026-12-17 发布的 research preview：一个 Rust 风
 4. **它能做到什么程度**：zlib、光线追踪、表达式编译器三个大示例，还有它现在还缺什么、什么时候别用。
 
 每条结论都尽量指回仓库里的出处（README、GUIDE、REFERENCE、THREAT_MODEL、各示例 README）；数字全部是仓库里的原文数字。
+
+## 基础语法
+
+- [Rattle 基础语法：变量、类型与初始化，先把数据放进正确的盒子](basics-types.md) — 2026-12-21
+  - `let` / `mut`、字面量、标量类型、复合类型、`&str` 与 `String`、`const` / `static`、`as` 转换；纯 Rattle 和 Rust 方言的差别。
+- [Rattle 基础语法：条件、循环与函数，把执行路径写清楚](basics-control-flow.md) — 2026-12-21
+  - `if` / `else`、`match`、`if let` / `while let`、三种循环、函数、`?` 运算符、闭包、泛型与 trait 约束一瞥。
+- [Rattle 基础语法：结构体、枚举与模式匹配，把数据装进类型](basics-structs-enums.md) — 2026-12-21
+  - 结构体、tuple / 单元结构体、`impl` 块、`derive` 与 `Drop`、枚举、`match` 写法、`Option` / `Result`、trait、泛型、模块。
+- [Rattle 基础语法：Vec、String、Option 与标准库入门](basics-std.md) — 2026-12-21
+  - `core` / `alloc` / `std` 的层次、`Vec`、`String`、`Option` / `Result`、迭代器、打印、集合、`std::io`、容器怎么选。
 
 ## 系列文章
 
@@ -81,6 +94,7 @@ Rattle 是 Anthropic 在 2026-12-17 发布的 research preview：一个 Rust 风
 
 | 路线 | 篇目 | 目标 |
 |---|---|---|
+| 先学语法 | 基础语法 4 篇 → 01 → 02 → 12 | 会写普通 Rattle 代码 |
 | 看个热闹 | 01 → 02 → 10 | 30 分钟知道它是什么、凭什么、边界在哪 |
 | 写 Rattle | 01 → 02 → 03 → 04 → 05 → 12 | 能读合同、写第一个 crate |
 | 原理线 | 01 → 06 → 07 → 08 → 09 → 10 | 搞清「已验证」四个字背后的每一块 |
@@ -116,4 +130,4 @@ bazel test //tests/runner/stack:stack_test    # 跑一个 crate 的 #[test] 函�
 - [SQL 系列](../sql/index.md)、[GraphQL 系列](../graphql/index.md)：同样按「系列」写的长篇，可作为写法参照——但 Rattle 没有能跑的本地实验环境，这是它和那两个系列最大的不同。
 - 源码阅读系列（`source-read/`）：Rattle 的仓库本身就是一份可以读的源码；本系列只取文档和示例里能核实的事实，不做源码通读。
 
-从第一篇开始：[（一）Rattle 是什么：Rust 的形状，证明的里子](01-what-is-rattle.md)。
+想先写代码：从 [Rattle 基础语法：变量、类型与初始化，先把数据放进正确的盒子](basics-types.md) 开始；想看全貌：从 [（一）Rattle 是什么：Rust 的形状，证明的里子](01-what-is-rattle.md) 开始。
