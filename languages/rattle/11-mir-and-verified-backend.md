@@ -1,7 +1,7 @@
-# MIR 与验证后端：合同怎样跟到可执行文件
+# （十一）MIR 与验证后端：合同怎样跟到可执行文件
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（7/12）。摘录自 `rattle/README.md`、`rattle/compiler/backend/refinement/README.md`、GUIDE.md 与 THREAT_MODEL.md。
+> 系列：Rattle 系列（11/17）。摘录自 `rattle/README.md`、`rattle/compiler/backend/refinement/README.md`、GUIDE.md 与 THREAT_MODEL.md。
 
 ## 目录
 
@@ -40,7 +40,7 @@
 
 > Because the surface language does not currently have defined semantics, the frontend's compilation of Rattle source to MIR is trusted.
 
-——源码到 MIR 这一步（前端）是**可信的**，不在证明的覆盖范围里。第 10 篇会把这条算进可信基。
+——源码到 MIR 这一步（前端）是**可信的**，不在证明的覆盖范围里。第 14 篇会把这条算进可信基。
 
 之后的流程是（`rattle/README.md`）：
 
@@ -129,9 +129,9 @@ flowchart TB
 几个容易忽略的细节：
 
 - **借用检查器和证明生成器不被信任**：它们出了错，最坏是「好程序拿不到证明」，**不会**变成假定理——因为它们的输出最后由 AnTT 重新检查。
-- `goals.f` 这个目标说的是：`f` 的 MIR 在满足合同的前提下满足契约（见第 5 篇的 BY_HAND）。
+- `goals.f` 这个目标说的是：`f` 的 MIR 在满足合同的前提下满足契约（见第 9 篇的 BY_HAND）。
 - 构建时 `o3 = True` 只是让后端去优化；**验证是对 MIR 做的**，和后端优化无关。
-- 用 `unsafe`、`asm fn` 或 foreign code 的程序，这条链的落点会变：`asm fn` 的判定覆盖机器码本身（第 5 篇）；foreign code 的合同变成公理，定理只到 MIR（第 10 篇）。
+- 用 `unsafe`、`asm fn` 或 foreign code 的程序，这条链的落点会变：`asm fn` 的判定覆盖机器码本身（第 9 篇）；foreign code 的合同变成公理，定理只到 MIR（第 14 篇）。
 
 ## 本篇小结
 
@@ -143,4 +143,4 @@ flowchart TB
 - 前端会悄悄错译——所以「验证」只对 MIR 说话，不对源码的文本说话。
 - 下一篇：编译器怎么用 AnTT 自举起来。
 
-下一篇：[（八）自举：编译器怎样从 AnTT 里长出来](08-bootstrapping.md)。
+下一篇：[（十二）自举：编译器怎样从 AnTT 里长出来](12-bootstrapping.md)。

@@ -1,7 +1,7 @@
-# Rattle 基础语法：Vec、String、Option 与标准库入门
+# （四）Rattle 基础语法：Vec、String、Option 与标准库入门
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 基础语法系列（4/4）。示例默认用 Rust 方言（`#![dialect(Rust)]`）。
+> 系列：Rattle 系列（4/17）· 基础语法。示例默认用 Rust 方言（`#![dialect(Rust)]`）。
 
 标准库像一套预制家具：你不需要从砍树开始做书架，直接拿 `Vec` 装东西、用 `String` 处理文本、用 `Option` / `Result` 表达缺失和失败、用迭代器把循环写得可读。它们已经处理好了内存管理、边界情况和常见操作。
 
@@ -94,7 +94,7 @@ for word in words {
 let borrowed: &str = "hello";
 let mut owned = String::new();
 owned.push('€');              // 追加一个字符
-let mut mixed = String::from("@AZ[é");
+let mut mixed = String::from("@AZ[（三）é");
 mixed.make_ascii_lowercase(); // 小写
 let label = format!("#{}", n); // 格式化
 ```
@@ -118,7 +118,7 @@ let label = format!("#{}", n); // 格式化
 
 ## Option 与 Result：没有值，或者出错
 
-两个枚举都在前奏里（定义见[（三）结构体、枚举与模式匹配](basics-structs-enums.md)）：
+两个枚举都在前奏里（定义见[（三）结构体、枚举与模式匹配](03-basics-structs-enums.md)）：
 
 ```rattle
 enum Option<T> { Some(T), None }
@@ -133,7 +133,7 @@ match found {
 }
 ```
 
-- **`?`**：在返回 `Option` / `Result` 的函数里，遇到 `None` / `Err` 就提前返回（见[（二）](basics-control-flow.md)）。
+- **`?`**：在返回 `Option` / `Result` 的函数里，遇到 `None` / `Err` 就提前返回（见[（二）](02-basics-control-flow.md)）。
 - **`if let Some(x) = ...`**：只处理有值的情况。
 - **`Option` 的方法**：`map`、`unwrap_or`、`is_some`、`is_none`、`ok_or`、`filter` 等。
 - **`Result` 的方法**：`ok()`（变成 `Option`）、`map_err`、`unwrap_or`、`is_ok_and` 等。
@@ -263,14 +263,14 @@ flowchart TD
 
 ## 收尾
 
-`Vec` 管列表，`String` / `&str` 管文本，`Option` / `Result` 管缺失和失败，迭代器管「对一串值做同样的事」。这四样加上前一篇的结构体、枚举、trait，日常 Rattle 代码的 80% 就能读懂了——剩下的 20%，是合同和证明，在 12 篇的系列里。
+`Vec` 管列表，`String` / `&str` 管文本，`Option` / `Result` 管缺失和失败，迭代器管「对一串值做同样的事」。这四样加上前一篇的结构体、枚举、trait，日常 Rattle 代码的 80% 就能读懂了——剩下的 20%，是合同和证明，在 05–16 的系列里。
 
 ---
 
 **相关文章**
 
-- [Rattle 基础语法：变量、类型与初始化](basics-types.md)
-- [Rattle 基础语法：条件、循环与函数](basics-control-flow.md)
-- [Rattle 基础语法：结构体、枚举与模式匹配](basics-structs-enums.md)
-- [（一）Rattle 是什么：Rust 的形状，证明的里子](01-what-is-rattle.md)
-- [（二）契约与 Rust 方言](02-contracts-and-rust-dialect.md)
+- [（一）Rattle 基础语法：变量、类型与初始化](01-basics-types.md)
+- [（二）Rattle 基础语法：条件、循环与函数](02-basics-control-flow.md)
+- [（三）Rattle 基础语法：结构体、枚举与模式匹配](03-basics-structs-enums.md)
+- [（五）Rattle 是什么：Rust 的形状，证明的里子](05-what-is-rattle.md)
+- [（六）契约与 Rust 方言](06-contracts-and-rust-dialect.md)

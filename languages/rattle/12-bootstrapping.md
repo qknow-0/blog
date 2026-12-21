@@ -1,7 +1,7 @@
-# 自举：编译器怎样从 AnTT 里长出来
+# （十二）自举：编译器怎样从 AnTT 里长出来
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（8/12）。摘录自 `rattle/README.md`、`rattle/bootstrap/README.md` 与顶层 README.md。
+> 系列：Rattle 系列（12/17）。摘录自 `rattle/README.md`、`rattle/bootstrap/README.md` 与顶层 README.md。
 
 ## 目录
 
@@ -48,7 +48,7 @@
 | 4 | 第 3 阶段 | 一个 O3 构建 |
 | 5 | 第 4 阶段 | 另一个 O3 构建，**必须和阶段 4 逐字节相同** |
 
-第 1 阶段里，AnTT 跑的那个小 Rattle 编译器也是用 AnTT 写的：**参照前端**把源码降到 MIR，`backend/` 里一个简单后端把 MIR 变成可执行文件。这个后端**和主编译器共享同一条定理**（第 7 篇的 `IsCompiledFrom`），AnTT 直接检查它的证明。不过那条定理假设参照收的 MIR 不会 fault——这一点他们**没有证明**。
+第 1 阶段里，AnTT 跑的那个小 Rattle 编译器也是用 AnTT 写的：**参照前端**把源码降到 MIR，`backend/` 里一个简单后端把 MIR 变成可执行文件。这个后端**和主编译器共享同一条定理**（第 11 篇的 `IsCompiledFrom`），AnTT 直接检查它的证明。不过那条定理假设参照收的 MIR 不会 fault——这一点他们**没有证明**。
 
 ```mermaid
 flowchart LR
@@ -137,7 +137,7 @@ build/bank
 
 > Rattle makes no guarantees for these builds, and even safe code can corrupt memory.
 
-——不给任何保证，**连安全代码都可能损坏内存**。`rattle build --unproved` 支持 `--incremental` 和 `--watch`（第 2 篇）；规则里 `proved = False` 也是同样的效果。这些构建适合试手，不适合「我验证过了」这句话。
+——不给任何保证，**连安全代码都可能损坏内存**。`rattle build --unproved` 支持 `--incremental` 和 `--watch`（第 6 篇）；规则里 `proved = False` 也是同样的效果。这些构建适合试手，不适合「我验证过了」这句话。
 
 ## 本篇小结
 
@@ -149,4 +149,4 @@ build/bank
 - `--unproved` 构建很快，但什么都不保证。
 - 下一篇：证明落点的那个 x86 模型。
 
-下一篇：[（九）x86 模型：在模型里跑 Linux、Doom 和 Lean](09-x86-model.md)。
+下一篇：[（十三）x86 模型：在模型里跑 Linux、Doom 和 Lean](13-x86-model.md)。

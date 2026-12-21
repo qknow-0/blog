@@ -1,7 +1,7 @@
-# 类型系统：Rattle 和 Rust 的七处不同
+# （八）类型系统：Rattle 和 Rust 的七处不同
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（4/12）。差异条目来自 GUIDE.md 的「The language」与 REFERENCE.md。
+> 系列：Rattle 系列（8/17）。差异条目来自 GUIDE.md 的「The language」与 REFERENCE.md。
 
 ## 目录
 
@@ -127,7 +127,7 @@ Rattle 的泛型可以像 Swift 那样**只编译一次**，把类型大小和�
 - **trait laws**：手写 `PartialEq`、`Ord` 要实现并证明自己的定律（比如序的传递性）。
 - **named impls**：同一个类型可以按不同方式实现同一个 trait（`impl Ord for Point as ByX`）。
 - **闭包合同**：闭包也有合同；调用 `F: Fn(u8)` 要证明它的 `requires`。只想接受「随时可调用」的闭包，加 `F: Unconditional`。
-- `unsafe`、`asm fn`、按路径跟踪借用的借用检查器——第 5 篇讲。
+- `unsafe`、`asm fn`、按路径跟踪借用的借用检查器——第 9 篇讲。
 - **缺的东西**：没有 `static mut`、`union`、`repr(packed)`、枚举上的 `repr(C)`、`asm!`、`core::arch`、`include_bytes!`；没有过程宏、build script、包管理器。
 
 ## Rust 习惯在这里会失效
@@ -137,7 +137,7 @@ Rattle 的泛型可以像 Swift 那样**只编译一次**，把类型大小和�
 - 结构体、枚举、类型参数、闭包参数、`dyn` 想离开作用域，必须是 `Drop` 或 `Copy`：写 `#[derive(Drop)]`、`T: Drop`、`impl Fn(u8) + Drop`、`Box<dyn S + Drop>`。
 - `+`、`[i]`、`as`、浮点算子都是目标，运行时不检查。
 - 迭代器链、捕获 `&mut` 的闭包、`dyn`、`Cell`、match guard 不好证；用 `for` 循环、泛型、`&mut`、朴素的 `match` 分支。
-- 原始指针要手写证明（第 5 篇）；能选的话，用下标、`split_at_mut`、`Simd`、`std::slot` 或库里的集合。
+- 原始指针要手写证明（第 9 篇）；能选的话，用下标、`split_at_mut`、`Simd`、`std::slot` 或库里的集合。
 - `impl` 不能加条款；把条款放在 trait 的 `ghost` 成员上。
 - `println!` 需要 `#[unconfined]`，那 `main` 就什么都承诺不了。
 - 条款的模式里的名字会**绑定新变量**：`Some LIMIT ↦ ..` 匹配任何 `Some`，要写 `result ≡ Some types.LIMIT`。
@@ -153,4 +153,4 @@ Rattle 的泛型可以像 Swift 那样**只编译一次**，把类型大小和�
 - pinning 和 async 是语言的一部分；`Simd<T, N>` 的算子不需要证明。
 - 下一篇：`unsafe`、原始指针和汇编的「逃生门」怎么上锁。
 
-下一篇：[（五）unsafe 与汇编：逃生门也上锁](05-unsafe-asm-and-handwritten-proofs.md)。
+下一篇：[（九）unsafe 与汇编：逃生门也上锁](09-unsafe-asm-and-handwritten-proofs.md)。

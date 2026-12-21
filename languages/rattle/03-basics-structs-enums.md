@@ -1,7 +1,7 @@
-# Rattle 基础语法：结构体、枚举与模式匹配，把数据装进类型
+# （三）Rattle 基础语法：结构体、枚举与模式匹配，把数据装进类型
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 基础语法系列（3/4）。示例默认用 Rust 方言（`#![dialect(Rust)]`）。
+> 系列：Rattle 系列（3/17）· 基础语法。示例默认用 Rust 方言（`#![dialect(Rust)]`）。
 
 光有标量和数组还不够。真实程序里，数据总是「几个值绑在一起」（结构体），或者「几种情况之一」（枚举）。把它们装进类型，再用模式匹配拆开——这是 Rust 系语言最顺手的部分，Rattle 原样继承。
 
@@ -140,7 +140,7 @@ struct Pause {
 }
 ```
 
-`exprc` 的 `Expr` 就故意没有 `Drop`——注释说「It has no `Drop`, since a derived one would recurse. Use it up, or give it to `free`.」。线性类型的完整规则（线性 / `Drop` / `Copy` 三种）在系列[（四）类型系统](04-types-and-rust-habits.md)。
+`exprc` 的 `Expr` 就故意没有 `Drop`——注释说「It has no `Drop`, since a derived one would recurse. Use it up, or give it to `free`.」。线性类型的完整规则（线性 / `Drop` / `Copy` 三种）在系列[（八）类型系统](08-types-and-rust-habits.md)。
 
 ## 枚举：每个变体带不同的数据
 
@@ -233,7 +233,7 @@ enum Result<T, E> {
 ```
 
 - `Option<T>`：值「可能有，可能没有」。`if let Some(x) = ... { ... }`、`match ... { Some(x) => ..., None => ... }`。
-- `Result<T, E>`：操作「成功或失败」。`?` 把 `Err` 提前返回（见[（二）条件、循环与函数](basics-control-flow.md)）。
+- `Result<T, E>`：操作「成功或失败」。`?` 把 `Err` 提前返回（见[（二）条件、循环与函数](02-basics-control-flow.md)）。
 - 常见方法：`is_some()`、`is_none()`、`map(...)`、`ok()`；`Result` 有 `ok()`、`unwrap()`、`expect(...)`（后两个在纯 Rattle 里要 unconfined 才能打印错误，而且会 panic）。
 - 例子（来自 `grades` 示例）：`rest.split(',').filter_map(|s| s.trim().parse().ok()).collect()`——`parse()` 返回 `Result`，`.ok()` 变成 `Option`，`filter_map` 把 `None` 丢掉。
 
@@ -308,7 +308,7 @@ impl<T: Ord> Tree<T> {
 - `impl` 块按约束拆开写：`impl<T> Node<T>` 里放不需要 `Ord` 的方法，`impl<T: Ord> Tree<T>` 里放需要比较的 `insert`。
 - `fn collatz(start: u64) -> impl Iterator<Item = u64>` 是另一种常见写法：返回一个「实现了 Iterator 的类型」，具体类型先藏着。
 
-**Rattle 的一个不同**：泛型代码默认「只编译一次」——类型大小和方法在运行时传进去（类似 Swift），也可以特化（像 Rust）。不管哪种，**一个泛型函数对每个满足约束的类型只验证一次**。类型太大、嵌套太深（默认上限 128）可能会 abort。细节在系列[（四）](04-types-and-rust-habits.md)。
+**Rattle 的一个不同**：泛型代码默认「只编译一次」——类型大小和方法在运行时传进去（类似 Swift），也可以特化（像 Rust）。不管哪种，**一个泛型函数对每个满足约束的类型只验证一次**。类型太大、嵌套太深（默认上限 128）可能会 abort。细节在系列[（八）](08-types-and-rust-habits.md)。
 
 ## 模块、use 与可见性
 
@@ -367,7 +367,7 @@ mindmap
 
 **相关文章**
 
-- [Rattle 基础语法：变量、类型与初始化](basics-types.md)
-- [Rattle 基础语法：条件、循环与函数](basics-control-flow.md)
-- [Rattle 基础语法：Vec、String、Option 与标准库入门](basics-std.md)
-- [（四）类型系统：Rattle 和 Rust 的七处不同](04-types-and-rust-habits.md)
+- [（一）Rattle 基础语法：变量、类型与初始化](01-basics-types.md)
+- [（二）Rattle 基础语法：条件、循环与函数](02-basics-control-flow.md)
+- [（四）Rattle 基础语法：Vec、String、Option 与标准库入门](04-basics-std.md)
+- [（八）类型系统：Rattle 和 Rust 的七处不同](08-types-and-rust-habits.md)

@@ -1,7 +1,7 @@
-# 上手与边界：什么时候别用 Rattle
+# （十六）上手与边界：什么时候别用 Rattle
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（12/12）。摘录自 `rattle/README.md`、GUIDE.md 与顶层 README.md。
+> 系列：Rattle 系列（16/17）。摘录自 `rattle/README.md`、GUIDE.md 与顶层 README.md。
 
 ## 目录
 
@@ -46,7 +46,7 @@ bazel test //tests/runner/stack:stack_test    # 跑一个 crate 的 #[test] 函�
 
 - `bazel run //PACKAGE:NAME.dev`，`-- --only PREFIX` 只看某些函数（不给判定）；
 - `rattle build --unproved` + `--incremental` / `--watch`：不验证，快，**什么都不保证**；
-- 改了编译器：`./bootstrap.sh build/rattle` 约 45 分钟（第 8 篇）。
+- 改了编译器：`./bootstrap.sh build/rattle` 约 45 分钟（第 12 篇）。
 
 **该读的文档**（都在 `rattle/docs/` 下）：
 
@@ -56,7 +56,7 @@ bazel test //tests/runner/stack:stack_test    # 跑一个 crate 的 #[test] 函�
 | `REFERENCE.md` | 细则和边界情况 |
 | `BY_HAND.md` | 分离逻辑手写证明 |
 | `MACROS.md` | 宏 |
-| `THREAT_MODEL.md` | 「已验证」的边界（第 10 篇） |
+| `THREAT_MODEL.md` | 「已验证」的边界（第 14 篇） |
 
 另外 `skills/` 下有两个 Agent Skills 格式的 skill（`rattle` 和 `antt`），可以拷进你工具的 skills 目录给模型用。学 AnTT 从 `antt/docs/primer.md` 开始。
 
@@ -115,18 +115,23 @@ GUIDE.md 的「What is missing」列表（原样翻译）：
 
 | 篇 | 主题 | 一句话 |
 |---|---|---|
-| 01 | [Rattle 是什么](01-what-is-rattle.md) | Rust 的形状，证明的里子 |
-| 02 | [契约与 Rust 方言](02-contracts-and-rust-dialect.md) | `requires` / `ensures` 和 crate 布局 |
-| 03 | [证明怎么写](03-proofs-goals-and-invariants.md) | 目标、事实、策略、循环不变量 |
-| 04 | [类型系统](04-types-and-rust-habits.md) | 和 Rust 的七处不同 |
-| 05 | [unsafe 与汇编](05-unsafe-asm-and-handwritten-proofs.md) | 逃生门也上锁 |
-| 06 | [AnTT](06-antt-proof-assistant.md) | 证明助手、Mathlib、GRH |
-| 07 | [MIR 与验证后端](07-mir-and-verified-backend.md) | 合同怎么跟到可执行文件 |
-| 08 | [自举](08-bootstrapping.md) | 编译器怎样从 AnTT 里长出来 |
-| 09 | [x86 模型](09-x86-model.md) | 在模型里跑 Linux、Doom 和 Lean |
-| 10 | [威胁模型](10-threat-model.md) | 「已验证」到底保证了什么 |
-| 11 | [三个大示例](11-examples-zlib-raytracer-compiler.md) | zlib、光线追踪、表达式编译器 |
-| 12 | 本篇 | 上手与边界 |
+| 01 | [变量、类型与初始化](01-basics-types.md) | `let` / `mut`、字面量、类型、复合类型 |
+| 02 | [条件、循环与函数](02-basics-control-flow.md) | `if` / `match`、循环、函数、`?`、闭包 |
+| 03 | [结构体、枚举与模式匹配](03-basics-structs-enums.md) | struct、enum、`impl`、trait、泛型 |
+| 04 | [Vec、String、Option 与标准库](04-basics-std.md) | Vec、String、Option、迭代器 |
+| 05 | [Rattle 是什么](05-what-is-rattle.md) | Rust 的形状，证明的里子 |
+| 06 | [契约与 Rust 方言](06-contracts-and-rust-dialect.md) | `requires` / `ensures` 和 crate 布局 |
+| 07 | [证明怎么写](07-proofs-goals-and-invariants.md) | 目标、事实、策略、循环不变量 |
+| 08 | [类型系统](08-types-and-rust-habits.md) | 和 Rust 的七处不同 |
+| 09 | [unsafe 与汇编](09-unsafe-asm-and-handwritten-proofs.md) | 逃生门也上锁 |
+| 10 | [AnTT](10-antt-proof-assistant.md) | 证明助手、Mathlib、GRH |
+| 11 | [MIR 与验证后端](11-mir-and-verified-backend.md) | 合同怎么跟到可执行文件 |
+| 12 | [自举](12-bootstrapping.md) | 编译器怎样从 AnTT 里长出来 |
+| 13 | [x86 模型](13-x86-model.md) | 在模型里跑 Linux、Doom 和 Lean |
+| 14 | [威胁模型](14-threat-model.md) | 「已验证」到底保证了什么 |
+| 15 | [三个大示例](15-examples-zlib-raytracer-compiler.md) | zlib、光线追踪、表达式编译器 |
+| 16 | 本篇 | 上手与边界 |
+| 17 | [Rattle 面向对象](17-oop.md) | 没有继承，怎么多态 |
 
 ## 本篇小结
 

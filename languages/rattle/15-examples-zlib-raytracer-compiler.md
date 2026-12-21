@@ -1,7 +1,7 @@
-# 三个大示例：zlib、光线追踪与表达式编译器
+# （十五）三个大示例：zlib、光线追踪与表达式编译器
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（11/12）。摘录自 `rattle/examples/` 下的 exprc、zlib、ray_tracer、rounding、chunks 各 README，以及顶层 README。
+> 系列：Rattle 系列（15/17）。摘录自 `rattle/examples/` 下的 exprc、zlib、ray_tracer、rounding、chunks 各 README，以及顶层 README。
 
 ## 目录
 
@@ -174,4 +174,4 @@ README 还补了一句：这些定理证明 `render` 实现了收敛的算法，
 - 三板斧：慢的参照规格、一句话的顶层合同、按 pass 拆证明。
 - 下一篇：怎么上手，以及什么时候别用。
 
-下一篇：[（十二）上手与边界：什么时候别用 Rattle](12-getting-started-and-limits.md)。
+下一篇：[（十六）上手与边界：什么时候别用 Rattle](16-getting-started-and-limits.md)。

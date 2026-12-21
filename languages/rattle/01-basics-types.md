@@ -1,7 +1,7 @@
-# Rattle 基础语法：变量、类型与初始化，先把数据放进正确的盒子
+# （一）Rattle 基础语法：变量、类型与初始化，先把数据放进正确的盒子
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 基础语法系列（1/4）。示例默认用 Rust 方言（`#![dialect(Rust)]`）；纯 Rattle 的差别见文末，以及[（四）类型系统](04-types-and-rust-habits.md)。
+> 系列：Rattle 系列（1/17）· 基础语法。示例默认用 Rust 方言（`#![dialect(Rust)]`）；纯 Rattle 的差别见文末，以及[（八）类型系统](08-types-and-rust-habits.md)。
 
 搬家的时候，你会先看物品大小再选盒子。衣服放收纳箱，书放纸箱，易碎品放带泡沫的箱子——盒子选错了，东西要么装不下，要么被压坏。
 
@@ -36,7 +36,7 @@ fn main() {
 }
 ```
 
-- `#![dialect(Rust)]` 写在文件最上面：这个 crate 按 Rust 的规矩来——溢出会 panic、下标越界会 panic、浮点可以是 NaN、类型不用 `derive` 也能被 drop（Rust 方言的细节见系列[（二）](02-contracts-and-rust-dialect.md)）。
+- `#![dialect(Rust)]` 写在文件最上面：这个 crate 按 Rust 的规矩来——溢出会 panic、下标越界会 panic、浮点可以是 NaN、类型不用 `derive` 也能被 drop（Rust 方言的细节见系列[（六）](06-contracts-and-rust-dialect.md)）。
 - `fn main()` 是入口。
 - `let` 绑定变量；`println!` 是宏，`{answer}` 里写变量名。
 
@@ -75,7 +75,7 @@ let mut is_prime = vec![true; limit + 1];
 let (name, rest) = line.split_once(':')?;
 ```
 
-RHS 经 `?` 拆开后是一个元组，左边用同样的形状接住它。`?` 的用法见[（二）条件、循环与函数](basics-control-flow.md)。
+RHS 经 `?` 拆开后是一个元组，左边用同样的形状接住它。`?` 的用法见[（二）条件、循环与函数](02-basics-control-flow.md)。
 
 ## 类型标注与字面量
 
@@ -223,7 +223,7 @@ let average = letters as f64 / words.len() as f64;
 1. **算子要证明**：`+`、`-`、`*`、`/`、`%`、`<<`、`>>`、下标 `a[i]`、切片 `&a[i..j]`、`as`、浮点算术——运行时不检查，全部变成证明义务。想回绕用 `wrapping_add`，想允许 NaN 用 `MaybeNan`。
 2. **类型默认是线性的**：值必须恰好被消耗一次，离开作用域是错误。想有 Rust 那种「离开作用域自动 drop」，写 `#[derive(Drop)]`；想能复制，写 `#[derive(Copy)]`。
 
-再加上前面说过的 `#[unconfined]`（做 IO 要标）。这三条展开在系列的[（四）类型系统](04-types-and-rust-habits.md)。
+再加上前面说过的 `#[unconfined]`（做 IO 要标）。这三条展开在系列的[（八）类型系统](08-types-and-rust-habits.md)。
 
 ## 一张图总结
 
@@ -261,8 +261,8 @@ flowchart TD
 
 **相关文章**
 
-- [Rattle 基础语法：条件、循环与函数](basics-control-flow.md)
-- [Rattle 基础语法：结构体、枚举与模式匹配](basics-structs-enums.md)
-- [Rattle 基础语法：Vec、String、Option 与标准库入门](basics-std.md)
-- [（二）契约与 Rust 方言](02-contracts-and-rust-dialect.md)
-- [（四）类型系统：Rattle 和 Rust 的七处不同](04-types-and-rust-habits.md)
+- [（二）Rattle 基础语法：条件、循环与函数](02-basics-control-flow.md)
+- [（三）Rattle 基础语法：结构体、枚举与模式匹配](03-basics-structs-enums.md)
+- [（四）Rattle 基础语法：Vec、String、Option 与标准库入门](04-basics-std.md)
+- [（六）契约与 Rust 方言](06-contracts-and-rust-dialect.md)
+- [（八）类型系统：Rattle 和 Rust 的七处不同](08-types-and-rust-habits.md)

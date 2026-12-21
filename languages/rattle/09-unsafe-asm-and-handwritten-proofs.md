@@ -1,7 +1,7 @@
-# unsafe 与汇编：逃生门也上锁
+# （九）unsafe 与汇编：逃生门也上锁
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（5/12）。摘录自 GUIDE.md、`rattle/docs/BY_HAND.md`、`rattle/logic/assembly/README.md`。
+> 系列：Rattle 系列（9/17）。摘录自 GUIDE.md、`rattle/docs/BY_HAND.md`、`rattle/logic/assembly/README.md`。
 
 ## 目录
 
@@ -24,7 +24,7 @@ Rust 的 `unsafe` 像墙上写着「紧急出口」的洞：钻过去后果自�
 
 ## unsafe 也要证明
 
-GUIDE 的原话：`unsafe` 标出借用检查器不够用的地方，然后「we prove safety in the logic instead」。第 1 篇的 `Vec::at` 就是典型：
+GUIDE 的原话：`unsafe` 标出借用检查器不够用的地方，然后「we prove safety in the logic instead」。第 5 篇的 `Vec::at` 就是典型：
 
 ```rattle
 #[total]
@@ -151,7 +151,7 @@ zlib 示例的 `assembly` 变体就用了六个 `asm fn` 内核；README 原话�
 - **部分安全代码**：目前也得手写，比如某些「必须结束」的线程 `join`。
 - **手写证明没有工具的地方**（BY_HAND 的「What has no tool yet」）：没有一个模块导出所有步骤；没有「借出两部分、保留剩下的」的步骤（先切分）；某个界的位置变了，引用的位置也会变；一些库的分配器用到的引理是私有的，自己的分配器要抄一遍。
 
-反过来，`unsafe` 多出来的风险也不该被低估：威胁模型里专门有一节讲「unsafe 代码可能在你意想不到的地方用到已释放的内存」。第 10 篇会把整张「可信基」的账算清楚。
+反过来，`unsafe` 多出来的风险也不该被低估：威胁模型里专门有一节讲「unsafe 代码可能在你意想不到的地方用到已释放的内存」。第 14 篇会把整张「可信基」的账算清楚。
 
 ## 本篇小结
 
@@ -163,4 +163,4 @@ zlib 示例的 `assembly` 变体就用了六个 `asm fn` 内核；README 原话�
 - 有些安全代码目前也得手写；手写证明的工具还不完整。
 - 下一篇：给合同写证明的助手 AnTT 到底是什么。
 
-下一篇：[（六）AnTT：给程序写合同的证明助手](06-antt-proof-assistant.md)。
+下一篇：[（十）AnTT：给程序写合同的证明助手](10-antt-proof-assistant.md)。

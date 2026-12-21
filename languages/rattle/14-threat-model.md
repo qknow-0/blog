@@ -1,7 +1,7 @@
-# 威胁模型：「已验证」到底保证了什么
+# （十四）威胁模型：「已验证」到底保证了什么
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（10/12）。摘录自 `rattle/docs/THREAT_MODEL.md` 与 `THREAT_MODEL_DETAILS.md`。
+> 系列：Rattle 系列（14/17）。摘录自 `rattle/docs/THREAT_MODEL.md` 与 `THREAT_MODEL_DETAILS.md`。
 
 ## 目录
 
@@ -123,7 +123,7 @@ THREAT_MODEL.md 的「Known holes」一栏：
 - [ ] 有没有 **foreign code**？→ 合同变成公理，只验证到 MIR。
 - [ ] 开了**公理**吗？`NAME.verdict.axioms` 里有什么？
 - [ ] 合同读过了吗？有没有 `Some LIMIT` 这类会**误导人**的写法？`specs/` 和它 import 的 `lemmas/` 是「你该读的」。
-- [ ] 用了 `unsafe` / `asm fn` 吗？→ 手写证明（第 5 篇）。
+- [ ] 用了 `unsafe` / `asm fn` 吗？→ 手写证明（第 9 篇）。
 - [ ] **构建**干净吗？换过库之后清过 AnTT 缓存吗？不是 `.dev` 的话，缓存是每一步独立的吗？
 - [ ] **运行环境**满足那些假设吗？x86-64-v3、Linux、无 debugger、没有 `/proc/self/mem`……
 - [ ] 只支持 **x86-64 Linux**，验证过的也只有这个目标。
@@ -140,4 +140,4 @@ THREAT_MODEL.md 的「Known holes」一栏：
 - 「每一次搜索都找到了东西，所以还会有更多。」
 - 下一篇：三个大示例，看看这些机制放到真项目上是什么样子。
 
-下一篇：[（十一）三个大示例：zlib、光线追踪与表达式编译器](11-examples-zlib-raytracer-compiler.md)。
+下一篇：[（十五）三个大示例：zlib、光线追踪与表达式编译器](15-examples-zlib-raytracer-compiler.md)。

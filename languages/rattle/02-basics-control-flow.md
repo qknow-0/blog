@@ -1,7 +1,7 @@
-# Rattle 基础语法：条件、循环与函数，把执行路径写清楚
+# （二）Rattle 基础语法：条件、循环与函数，把执行路径写清楚
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 基础语法系列（2/4）。示例默认用 Rust 方言（`#![dialect(Rust)]`）。
+> 系列：Rattle 系列（2/17）· 基础语法。示例默认用 Rust 方言（`#![dialect(Rust)]`）。
 
 城市道路有岔路口、环岛和单行道。程序也一样：`if` 是岔路口，`match` 是多岔路口，`for` / `while` 是环岛，函数则是一条可以反复走的固定路线。
 
@@ -113,7 +113,7 @@ loop {
 }
 ```
 
-循环可以带标签：`'blocks: loop { ... }`（zlib 示例里用它跳出两层）。标签在纯 Rattle 里还有第二个用途：给循环不变量起名字（见系列[（三）](03-proofs-goals-and-invariants.md)）。
+循环可以带标签：`'blocks: loop { ... }`（zlib 示例里用它跳出两层）。标签在纯 Rattle 里还有第二个用途：给循环不变量起名字（见系列[（七）](07-proofs-goals-and-invariants.md)）。
 
 **`while`：条件为真时转**：
 
@@ -214,7 +214,7 @@ rest.split(',').filter_map(|s| s.trim().parse().ok()).collect()
 counts.iter().take(5).enumerate()
 ```
 
-闭包会捕获用到的外部变量；捕获 `&mut` 的闭包在纯 Rattle 里不好证，能写成 `for` 循环就写成 `for` 循环（见系列[（四）](04-types-and-rust-habits.md)的「Rust 习惯在这里会失效」）。
+闭包会捕获用到的外部变量；捕获 `&mut` 的闭包在纯 Rattle 里不好证，能写成 `for` 循环就写成 `for` 循环（见系列[（八）](08-types-and-rust-habits.md)的「Rust 习惯在这里会失效」）。
 
 ## 泛型与 trait 约束一瞥
 
@@ -224,7 +224,7 @@ counts.iter().take(5).enumerate()
 fn collatz(start: u64) -> impl Iterator<Item = u64> { ... }
 ```
 
-`<T>` 是类型参数，`T: Ord` 是约束；`impl Iterator<Item = u64>` 是「返回一个实现了 `Iterator` 的类型，具体是什么先不说」。完整的结构体、枚举、trait 和泛型写法的细节在[（三）结构体、枚举与模式匹配](basics-structs-enums.md)。
+`<T>` 是类型参数，`T: Ord` 是约束；`impl Iterator<Item = u64>` 是「返回一个实现了 `Iterator` 的类型，具体是什么先不说」。完整的结构体、枚举、trait 和泛型写法的细节在[（三）结构体、枚举与模式匹配](03-basics-structs-enums.md)。
 
 ## 纯 Rattle 里，函数签名后多一段
 
@@ -245,7 +245,7 @@ fn count_above(readings: &[u32], limit: u32) -> usize
 }
 ```
 
-`ensures { ... }` 是「返回时保证这件事」；`#[total]` 是「不 panic、会结束」。合同用 AnTT 写，写在 `specs/` 里。这部分的完整规矩在系列[（二）契约与 Rust 方言](02-contracts-and-rust-dialect.md)和[（三）证明怎么写](03-proofs-goals-and-invariants.md)。
+`ensures { ... }` 是「返回时保证这件事」；`#[total]` 是「不 panic、会结束」。合同用 AnTT 写，写在 `specs/` 里。这部分的完整规矩在系列[（六）契约与 Rust 方言](06-contracts-and-rust-dialect.md)和[（七）证明怎么写](07-proofs-goals-and-invariants.md)。
 
 同样一段代码，方言里的 `x > limit`、`count += 1` 是运行时检查（溢出 panic），纯 Rattle 里是证明义务——要证明 `count` 不会溢出、下标不会越界。
 
@@ -281,7 +281,7 @@ flowchart TD
 
 **相关文章**
 
-- [Rattle 基础语法：变量、类型与初始化](basics-types.md)
-- [Rattle 基础语法：结构体、枚举与模式匹配](basics-structs-enums.md)
-- [Rattle 基础语法：Vec、String、Option 与标准库入门](basics-std.md)
-- [（二）契约与 Rust 方言](02-contracts-and-rust-dialect.md)
+- [（一）Rattle 基础语法：变量、类型与初始化](01-basics-types.md)
+- [（三）Rattle 基础语法：结构体、枚举与模式匹配](03-basics-structs-enums.md)
+- [（四）Rattle 基础语法：Vec、String、Option 与标准库入门](04-basics-std.md)
+- [（六）契约与 Rust 方言](06-contracts-and-rust-dialect.md)

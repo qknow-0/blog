@@ -1,7 +1,7 @@
-# Rattle 是什么：Rust 的形状，证明的里子
+# （五）Rattle 是什么：Rust 的形状，证明的里子
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（1/12）。
+> 系列：Rattle 系列（5/17）。
 
 ## 目录
 
@@ -76,9 +76,9 @@ flowchart LR
 几个关键点，后面的文章会逐一展开：
 
 - 合同和证明是**关于 MIR 的**（编译器中间表示），不是关于源码文本的；
-- 前端（源码 → MIR）**没有被验证**，属于可信基的一部分（第 7 篇）；
-- 后端**验证过**：它证明自己保住了 MIR 的语义，一路到 x86-64 可执行文件（第 7 篇）；
-- 证明最后落在 `x86-model` 上：一个 x86 处理器 + Linux 进程的模型（第 9 篇）。
+- 前端（源码 → MIR）**没有被验证**，属于可信基的一部分（第 11 篇）；
+- 后端**验证过**：它证明自己保住了 MIR 的语义，一路到 x86-64 可执行文件（第 11 篇）；
+- 证明最后落在 `x86-model` 上：一个 x86 处理器 + Linux 进程的模型（第 13 篇）。
 
 ## 三个目标
 
@@ -130,7 +130,7 @@ pub max {𝓁} : needs.max-needs {𝓁}
 max = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }
 ```
 
-读不懂很正常——第 2 篇讲合同和 Rust 方言，第 3 篇讲这些目标、事实和策略怎么读。先记住两个事实：**合同写在函数签名里，用 AnTT 写**；**证明是另一个目录里的 AnTT 代码，编译器会检查它**。
+读不懂很正常——第 6 篇讲合同和 Rust 方言，第 7 篇讲这些目标、事实和策略怎么读。先记住两个事实：**合同写在函数签名里，用 AnTT 写**；**证明是另一个目录里的 AnTT 代码，编译器会检查它**。
 
 ## 它现在是什么状态
 
@@ -143,42 +143,47 @@ max = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_
 - **前端没有被验证**，而且已知有 bug：威胁模型那一页列了一串已知漏洞，还明说「每一次搜索都找到了东西，所以还会有更多」。
 - **构建很重**：从源码自举 4–6 小时（12 核、32 GiB 内存）；跑测试要 32 GiB 内存和 100 GB 磁盘，90 分钟 + 45 分钟。
 
-这些「限制」不是脚注，是这件事的一半——第 10 篇和第 12 篇会把它们摊开。
+这些「限制」不是脚注，是这件事的一半——第 14 篇和第 16 篇会把它们摊开。
 
 ## 它不是什么
 
 - **不是 Rust 的替代品**：语法、类型系统、MIR、标准库都跟着 Rust 走（README 在致谢里说「owe the most to Rust」），但只支持一个目标平台，没有包管理器。
 - **不是「自动证明一切」**：编译器会生成证明义务，但有些要手写（`unsafe`、原始指针要用分离逻辑）；前端本身是可信的。
-- **不是 Lean / Agda 的竞品**：AnTT 是给 Rattle 写合同和证明用的证明助手；它顺手把几乎整个 Mathlib 翻译了一遍、也检查了一份 GRH 的证明（第 6 篇），但它的主职是给程序当「公证处」。
+- **不是 Lean / Agda 的竞品**：AnTT 是给 Rattle 写合同和证明用的证明助手；它顺手把几乎整个 Mathlib 翻译了一遍、也检查了一份 GRH 的证明（第 10 篇），但它的主职是给程序当「公证处」。
 - **不是已审计的产物**：研究预览，四处都是已知漏洞和开放问题。
 
 ## 这个系列怎么读
 
-12 篇分三部分：
+17 篇分三部分（01–04 是基础语法，05–16 是原来的 12 篇系列；17 是面向对象）：
 
 | 篇 | 主题 | 讲什么 |
 |---|---|---|
-| 01 | 本篇 | 是什么、为什么、三块拼图 |
-| 02 | [契约与 Rust 方言](02-contracts-and-rust-dialect.md) | `requires`/`ensures`、crate 结构、从 Rust 方言起步 |
-| 03 | [证明怎么写](03-proofs-goals-and-invariants.md) | 目标、事实、策略、循环不变量 |
-| 04 | [类型系统](04-types-and-rust-habits.md) | 和 Rust 的差异：线性类型、算子也要证明…… |
-| 05 | [unsafe 与汇编](05-unsafe-asm-and-handwritten-proofs.md) | 逃生门也上锁 |
-| 06 | [AnTT](06-antt-proof-assistant.md) | 证明助手、Mathlib、GRH |
-| 07 | [MIR 与验证后端](07-mir-and-verified-backend.md) | 合同怎么跟到可执行文件 |
-| 08 | [自举](08-bootstrapping.md) | 编译器怎么从 AnTT 里长出来 |
-| 09 | [x86 模型](09-x86-model.md) | 在模型里跑 Linux 和 Doom |
-| 10 | [威胁模型](10-threat-model.md) | 「已验证」到底保证了什么 |
-| 11 | [三个大示例](11-examples-zlib-raytracer-compiler.md) | zlib、光线追踪、表达式编译器 |
-| 12 | [上手与边界](12-getting-started-and-limits.md) | 怎么上手，什么时候别用 |
+| 01 | [变量、类型与初始化](01-basics-types.md) | `let` / `mut`、字面量、标量类型、复合类型、`&str` 与 `String` |
+| 02 | [条件、循环与函数](02-basics-control-flow.md) | `if` / `else`、`match`、循环、函数、`?`、闭包 |
+| 03 | [结构体、枚举与模式匹配](03-basics-structs-enums.md) | struct、enum、`impl`、`derive`、trait、泛型 |
+| 04 | [Vec、String、Option 与标准库](04-basics-std.md) | Vec、String、Option、迭代器、集合 |
+| 05 | 本篇 | 是什么、为什么、三块拼图 |
+| 06 | [契约与 Rust 方言](06-contracts-and-rust-dialect.md) | `requires`/`ensures`、crate 结构、从 Rust 方言起步 |
+| 07 | [证明怎么写](07-proofs-goals-and-invariants.md) | 目标、事实、策略、循环不变量 |
+| 08 | [类型系统](08-types-and-rust-habits.md) | 和 Rust 的差异：线性类型、算子也要证明…… |
+| 09 | [unsafe 与汇编](09-unsafe-asm-and-handwritten-proofs.md) | 逃生门也上锁 |
+| 10 | [AnTT](10-antt-proof-assistant.md) | 证明助手、Mathlib、GRH |
+| 11 | [MIR 与验证后端](11-mir-and-verified-backend.md) | 合同怎么跟到可执行文件 |
+| 12 | [自举](12-bootstrapping.md) | 编译器怎么从 AnTT 里长出来 |
+| 13 | [x86 模型](13-x86-model.md) | 在模型里跑 Linux 和 Doom |
+| 14 | [威胁模型](14-threat-model.md) | 「已验证」到底保证了什么 |
+| 15 | [三个大示例](15-examples-zlib-raytracer-compiler.md) | zlib、光线追踪、表达式编译器 |
+| 16 | [上手与边界](16-getting-started-and-limits.md) | 怎么上手，什么时候别用 |
+| 17 | [面向对象](17-oop.md) | struct、trait、dyn；没有继承怎么多态 |
 
 学习路径有四条：
 
-- **只看个热闹（30 分钟）**：01 → 02 → 10。
-- **想写 Rattle（语言线）**：01 → 02 → 03 → 04 → 05 → 12。
-- **想知道凭什么是「验证」（原理线）**：01 → 06 → 07 → 08 → 09 → 10。
-- **想看东西有多大（示例线）**：01 → 11 → 10。
+- **只看个热闹（30 分钟）**：05 → 06 → 14。
+- **想写 Rattle（语言线）**：01 → 04 → 05 → 06 → 07 → 08 → 09 → 16。
+- **想知道凭什么是「验证」（原理线）**：05 → 10 → 11 → 12 → 13 → 14。
+- **想看东西有多大（示例线）**：05 → 15 → 14。
 
-时间紧的话，读 **01、02、10** 三篇：总览、合同、威胁模型——知道它是什么、凭什么、边界在哪。
+时间紧的话，读 **05、06、14** 三篇：总览、合同、威胁模型——知道它是什么、凭什么、边界在哪。
 
 ## 本篇小结
 
@@ -189,4 +194,4 @@ max = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_
 - 只支持 x86-64 Linux，没做安全审计，不维护，标准库不完整。
 - 下一篇从 Rust 方言和第一个契约开始。
 
-下一篇：[（二）契约与 Rust 方言：先签合同，再写代码](02-contracts-and-rust-dialect.md)。
+下一篇：[（六）契约与 Rust 方言：先签合同，再写代码](06-contracts-and-rust-dialect.md)。

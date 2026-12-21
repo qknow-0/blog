@@ -1,7 +1,7 @@
-# 证明怎么写：目标、已知事实与循环不变量
+# （七）证明怎么写：目标、已知事实与循环不变量
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（3/12）。代码摘录自仓库的 GUIDE、REFERENCE 与 `skills/rattle/SKILL.md`。
+> 系列：Rattle 系列（7/17）。代码摘录自仓库的 GUIDE、REFERENCE 与 `skills/rattle/SKILL.md`。
 
 ## 目录
 
@@ -18,7 +18,7 @@
 
 ## 证明就是填一个结构体
 
-第 2 篇的 `max` 有一份 `ensures`。编译器把它变成**证明义务**，生成一个记录类型 `needs.max-needs`——`max` 的每个目标占一个字段。**证明一个函数，就像把这个结构体的每个字段填上值**。
+第 6 篇的 `max` 有一份 `ensures`。编译器把它变成**证明义务**，生成一个记录类型 `needs.max-needs`——`max` 的每个目标占一个字段。**证明一个函数，就像把这个结构体的每个字段填上值**。
 
 GUIDE 给的 `proofs/Lib.antt`：
 
@@ -272,4 +272,4 @@ SKILL.md 里明说的，提炼一下：
 - 纪律：不要弱化合同换「过」；证不出来就说清楚哪个 goal。
 - 下一篇：Rattle 的类型系统和 Rust 到底有哪几处不同。
 
-下一篇：[（四）类型系统：Rattle 和 Rust 的七处不同](04-types-and-rust-habits.md)。
+下一篇：[（八）类型系统：Rattle 和 Rust 的七处不同](08-types-and-rust-habits.md)。

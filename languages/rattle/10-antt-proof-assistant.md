@@ -1,7 +1,7 @@
-# AnTT：给程序写合同的证明助手
+# （十）AnTT：给程序写合同的证明助手
 
 > 本文基于 anthropics/rattle 的初始发布（2026-12-17，commit 3237c14）。
-> 系列：Rattle 系列（6/12）。摘录自 `antt/README.md`、`antt/docs/overview.md`、`antt/mathlib/README.md`。
+> 系列：Rattle 系列（10/17）。摘录自 `antt/README.md`、`antt/docs/overview.md`、`antt/mathlib/README.md`。
 
 ## 目录
 
@@ -164,6 +164,6 @@ AnTT 的 overview 自己列了账，而且很不客气：
 - `Bag` 例子展示了高阶归纳类型和「默认不透明」的 `unfolding`。
 - 规模上翻译了几乎整个 Mathlib（230,940 条定理里缺 88 条）和一份 GRH 证明（1.4 GB 证明项，未同行评审）。
 - 两个 kernel：快的日常用，慢的（经 Aeneas 翻译）复核；可信基包括 elaborator、缓存、native extensions 和工具链。
-- 它很新，而且自己把「已知问题」列得很清楚——第 10 篇会把它和 Rattle 的威胁模型拼起来看。
+- 它很新，而且自己把「已知问题」列得很清楚——第 14 篇会把它和 Rattle 的威胁模型拼起来看。
 
-下一篇：[（七）MIR 与验证后端：合同怎样跟到可执行文件](07-mir-and-verified-backend.md)。
+下一篇：[（十一）MIR 与验证后端：合同怎样跟到可执行文件](11-mir-and-verified-backend.md)。
