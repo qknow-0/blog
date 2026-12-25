@@ -188,6 +188,22 @@
       - [（十五）三个大示例：zlib、光线追踪与表达式编译器](languages/rattle/15-examples-zlib-raytracer-compiler.md) — 2026-12-21
       - [（十六）上手与边界：什么时候别用 Rattle](languages/rattle/16-getting-started-and-limits.md) — 2026-12-21
     - [（十七）Rattle 面向对象：没有继承，怎么多态](languages/rattle/17-oop.md) — 2026-12-21
+  - [Blood](languages/blood/index.md)
+    - [Blood 系列：一门自举系统语言的语法、编译器与边界](languages/blood/index.md) — 2026-12-25（14 篇）
+      - [（一）Blood 是什么：一门自举的系统语言，把「编辑到结论」当卖点](languages/blood/01-what-is-blood.md) — 2026-12-25
+      - [（二）基础语法与类型：没有 import、没有 lifetime，先把数据装对盒子](languages/blood/02-basics-syntax-and-types.md) — 2026-12-25
+      - [（三）所有权与内存：不写 lifetime，让 24 字节把话说清楚](languages/blood/03-ownership-and-memory.md) — 2026-12-25
+      - [（四）效果、错误与依赖注入：needs / fails / provide 是一套东西](languages/blood/04-effects-errors-and-services.md) — 2026-12-25
+      - [（五）测试与工具链：属性测试会自己把失败缩小](languages/blood/05-testing-and-tooling.md) — 2026-12-25
+      - [（六）结构化并发：任务有作用域，取消会等人](languages/blood/06-structured-concurrency.md) — 2026-12-25
+      - [（七）标准库：str 管文本，Bytes 管字节，Map 默认不安全](languages/blood/07-stdlib-data-and-text.md) — 2026-12-25
+      - [（八）编译期代码生成：@derive 把 JSON、CLI、HTTP 的样板都写掉](languages/blood/08-compile-time-derives.md) — 2026-12-25
+      - [（九）自举编译器：68 万行 Blood 写成的编译器，从 AST 到 LLVM IR](languages/blood/09-self-hosted-compiler.md) — 2026-12-25
+      - [（十）增量检查与存储：一次改一行，为什么不用重算全库](languages/blood/10-incremental-query-and-store.md) — 2026-12-25
+      - [（十一）开箱即用的包生态：90 个包，SQLite、HTTP 和 GPU 窗口都在仓库里](languages/blood/11-batteries-included-packages.md) — 2026-12-25
+      - [（十二）性能与 WebAssembly：先量再改，六个工作负载的诚实对决](languages/blood/12-performance-and-wasm.md) — 2026-12-25
+      - [（十三）安全模型与信任边界：ownership 检查器还在早期，密码学未经审计](languages/blood/13-security-and-trust-boundaries.md) — 2026-12-25
+      - [（十四）设计取舍、现状与学习路线：Blood 适合谁，不适合谁](languages/blood/14-design-tradeoffs-and-state.md) — 2026-12-25
 - [项目复盘](project-retro/index.md) — 项目回顾与总结
   - [当你的 event loop 死了，回调也就死了：ib_insync 持久后台线程调试记](project-retro/ibkr-event-loop-debug.md) — 2026-07-24
 - [架构设计](architecture/index.md) — 系统设计、技术方案
