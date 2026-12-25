@@ -135,3 +135,4 @@ echo "source-read/MyProject" >> ../.gitignore
 | cindy | cindy_notes/ | ✅ | ✅ |
 | medusa | medusa_notes/ | ✅ | ✅ |
 | akshare | akshare_notes/ | ✅ | ✅ |
+| AlphaGPT | alpha_gpt_notes/ | ✅ | ✅ |

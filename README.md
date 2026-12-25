@@ -220,6 +220,7 @@
   - [基金溢价数据设计](architecture/fund-premium-data.md) — 2026-05-24
 - [阅读笔记](reading/index.md) — 书、文章、视频的读后记录
 - [源码阅读](source-read/index.md) — 开源项目的源码分析
+  - [AlphaGPT 源码阅读系列](source-read/alpha_gpt_notes/01-architecture.md) — 2026-12-25（10 篇），自动挖掘因子公式并接入 Solana 实盘执行的量化系统
   - [AKShare 源码阅读系列](source-read/akshare_notes/01-architecture.md) — 2026-12-07（11 篇），952 个财经数据接口的架构、检索、HTTP 层、质量门禁与期货/期权实战
   - [Medusa 源码阅读系列](source-read/medusa_notes/01-architecture.md) — 2026-11-20（10 篇），开源电商后端的模块化架构
   - [Cindy 源码阅读系列](source-read/cindy_notes/) — 2026-11-02（10 篇）

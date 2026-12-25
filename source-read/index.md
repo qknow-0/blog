@@ -6,6 +6,19 @@
 
 ## 文章列表
 
+### AlphaGPT
+
+- [（一）架构全景：自动写因子的系统，怎么切成研究端和实盘端](alpha_gpt_notes/01-architecture.md) — 2026-12-25
+- [（二）数据管线：从热门榜到 OHLCV 面板的过滤、并发与三个暗坑](alpha_gpt_notes/02-data-pipeline.md) — 2026-12-25
+- [（三）公式与虚拟机：18 个 token 的词表和栈式虚拟机](alpha_gpt_notes/03-formula-vocab-and-vm.md) — 2026-12-25
+- [（四）因子工程：六个因子、一个面板张量与看不见的归一化](alpha_gpt_notes/04-factors.md) — 2026-12-25
+- [（五）模型结构：9 万参数的小 Transformer、循环层与 LoRD](alpha_gpt_notes/05-model.md) — 2026-12-25
+- [（六）训练与奖励：REINFORCE 与 MemeBacktest 奖励函数](alpha_gpt_notes/06-training-and-backtest.md) — 2026-12-25
+- [（七）实盘循环：扫描、持仓状态机与风控的边界](alpha_gpt_notes/07-strategy-runner.md) — 2026-12-25
+- [（八）执行与安全：Jupiter、签名确认与安全审计](alpha_gpt_notes/08-execution-and-security.md) — 2026-12-25
+- [（九）研究脚本：times.py 语法掩码与 LoRD 格罗金实验](alpha_gpt_notes/09-research-scripts.md) — 2026-12-25
+- [（十）模式与体检：代码模式、测试缺口与上线检查清单](alpha_gpt_notes/10-code-patterns-and-review.md) — 2026-12-25
+
 ### AKShare
 
 - [（一）架构全景：952 个数据接口，怎么组织成一个库](akshare_notes/01-architecture.md) — 2026-12-07
